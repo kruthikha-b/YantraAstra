@@ -1,0 +1,21 @@
+{
+  "best_model_evaluated": "LightGBM",
+  "platt_sigmoid": {
+    "model_name": "LightGBM_Platt_Sigmoid",
+    "raw_brier_score": 0.013,
+    "calibrated_brier_score": 0.009,
+    "brier_improvement": 0.004,
+    "raw_ece": 0.0155,
+    "calibrated_ece": 0.0052,
+    "ece_improvement": 0.0104
+  },
+  "isotonic": {
+    "model_name": "LightGBM_Isotonic",
+    "raw_brier_score": 0.013,
+    "calibrated_brier_score": 0.0083,
+    "brier_improvement": 0.0047,
+    "raw_ece": 0.0155,
+    "calibrated_ece": 0.0081,
+    "ece_improvement": 0.0075
+  }
+}

@@ -1,0 +1,1320 @@
+--- PAGE 1 ---
+Journal of Engineering
+and Applied Science
+Shen et al. Journal of Engineering and Applied Science          (2026) 73:370 
+https://doi.org/10.1186/s44147-026-01210-4
+RESEARCH Open Access
+Intelligent sensor-based fault diagnosis 
+and tool wear prediction for CNC milling using 
+hybrid machine learning
+Rundong Shen1, Mei Liu1* and Jinyan Shi1
+*Correspondence:
+Mei Liu
+Meiliu646@outlook.com; 
+15074972868@163.com
+1Hunan Railway Professional 
+Technical College, Zhuzhou,  
+Hunan Province 412001, China
+© The Author(s) 2026. Open Access  This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, 
+sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the 
+source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article 
+are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the 
+article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to 
+obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+Abstract
+Computer Numerical Control (CNC) machining plays a crucial role in modern 
+manufacturing, where the condition of cutting tools directly affects product quality, 
+production efficiency, and maintenance costs. Accurate monitoring of tool wear 
+and fault conditions is therefore essential for enabling predictive maintenance and 
+preventing unexpected machine downtime. However, conventional Tool Condition 
+Monitoring (TCM) approaches often exhibit limitations in feature extraction, 
+classification accuracy, and decision-making capabilities. To address these challenges, 
+this study proposes an intelligent sensor-based fault diagnosis framework that 
+integrates advanced feature selection and hybrid machine learning techniques for 
+CNC cutting TCM. The proposed approach utilizes the FeatureAndMetadata_Milling.
+csv dataset derived from CNC milling operations, which contains statistical features 
+extracted from vibration and current sensor signals collected throughout the tool life 
+cycle. Data preprocessing is performed using mean imputation for missing values, 
+Min–Max normalization for feature scaling, and Z-score-based outlier removal to 
+improve data quality. Subsequently, Boruta-Random Forest (BRF) feature selection 
+is employed to identify the most informative sensor features and reduce data 
+dimensionality. A hybrid classification model combining Light Gradient Boosting 
+Machine (LightGBM) and Extreme Gradient Boosting (XGBoost) is then developed, 
+with hyperparameters optimized through the Whale Optimization Algorithm (WOA) 
+to enhance predictive performance. Experimental evaluation demonstrates that 
+the proposed framework achieves an accuracy of 0.991, precision of 0.989, recall of 
+0.986, F1-score of 0.987, and ROC–AUC of 0.992. These results indicate excellent fault 
+detection capability and robust multi-class classification performance across different 
+tool wear conditions.
+Keywords Computer numerical control tool condition monitoring, Predictive 
+maintenance, Hybrid machine learning, Light gradient-boosting machine, Extreme 
+gradient boosting, Boruta-random forest
+
+--- PAGE 2 ---
+Page 2 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Introduction
+The rapid development of smart manufacturing and industry 4.0, more and more intel -
+ligent monitoring techniques are required in the CNC machining process [ 1]. TCM is 
+indispensable to machining precision, quality of products, as well as safety of industrial 
+working [2]. Timely detect the wear and fracture of cutting tool will minimize the unan -
+ticipated shutdown of machine tool and avoid production loss [ 3]. In contrast to manual 
+inspecting techniques which is tedious, costly, and unsuited for automated sensor-based 
+TCM have become necessary for current CNC manufacturing environment [ 4]. Hybrid 
+learning approaches can achieve better performance for the precise fault diagnosis [5].
+Many studies have already investigated various techniques such as Support Vector 
+Machine (SVM), RF, Artificial Neural Networks (ANN), K-Nearest Neighbors (KNN), 
+[6] and some Gradient Boosting methods like XGBoost, LightGBM, to monitor tool 
+condition during CNC machining operations [ 7]. For sensor signal analysis, widely 
+accepted Deep Learning (DL) techniques like Convolutional Neural Network (CNN), 
+Long Short-Term Memory (LSTM), and hybrid CNN-LSTM have been applied in 
+numerous researches [ 8]. Some researchers also apply techniques like Principal Com -
+ponent Analysis (PCA) and feature engineering methods to perform classification after 
+dimensionality reduction [9]. However, the existing methods cannot overcome problems 
+of bad generalization, high computation, sensibility to noise sensor signals and difficulty 
+of being used in real industrial settings [ 10]. They generally fail to exploit the informa -
+tion of multiple sensors well [11].
+To mitigate these challenges, the suggested framework proposes an intelligent hybrid 
+system that integrates feature selection, optimization and DL based classification. It uses 
+Boruta based feature selection method to extract significant sensor features, WOA to 
+optimally tune hyper-parameters and an original hybrid LightGBM-XGBoost model to 
+extract spatial and temporal correlations in multi-sensor CNC data. This approach pro -
+vides improved classification accuracy, robustness, and is computationally efficient and 
+ideal for monitoring. The originality of the present study is centered on a multi-stage 
+hybrid learning approach with optimized feature selection and ability to monitor.
+Problem statement
+The traditional CNC TCM frameworks have various disadvantages, such as poor gen -
+eralization, dependence on raw signals or simplistic features, and insufficient feature 
+selection where a lot of redundant and irrelative data will degrade the model [12]. In tra-
+ditional models, most of them cannot effectively reflect nonlinear relationships between 
+sensors signals and make poor hyperparameter optimization, causing low prediction and 
+unstable fault diagnosis [ 13]. Therefore, the proposed framework applies a Boruta algo -
+rithm combined with RF feature importance to filter unnecessary features and selects 
+the optimized features for model. The hybrid LightGBM-XGBoost algorithm is used for 
+better classification, the WOA is introduced to adaptively optimize the hyperparameters 
+of the models for better accuracy, reliability and diagnosis of CNC TCM system.
+
+--- PAGE 3 ---
+Page 3 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+The main contribution is given as follows
+➢ Develop a hybrid machine learning-based CNC TCM framework using the CNC 
+Milling dataset from Kaggle, aiming to accurately classify tool wear conditions and 
+enable fault diagnosis for predictive maintenance applications.
+➢ Preprocesse and transforms the raw dataset by applying mean imputation, Min–
+Max normalization, and Z-score outlier detection, and further constructs supervised 
+learning labels using CycleToFailureNormalized-based thresholding to categorize tool 
+conditions into Healthy, Slight Wear, Moderate Wear, and Severe Wear.
+➢ Implement an effective feature engineering strategy by integrating Boruta algorithm 
+with RF importance scoring to select the most relevant sensor-derived features from 
+vibration and current signal-based statistical attributes, thereby improving model effi -
+ciency and reducing redundancy.
+➢ Design and optimize a hybrid LightGBM–XGBoost classification framework 
+enhanced with WOA for hyperparameter tuning, enabling accurate multi-class fault 
+diagnosis and robust CNC TCM.
+The paper is organized as follows: Sect.  2 describes the related work and existing 
+approaches in fault diagnosis and predictive maintenance. Section  3 explains the pro -
+posed methodology including data preprocessing, feature selection, hybrid LightGBM–
+XGBoost model, and WOA optimization. Section  4 presents the experimental results, 
+performance evaluation, and discussion of findings. Finally, Sect. 5 concludes the study 
+and highlights future research directions.
+Related works
+TCM has gained much attention owing to its importance to improve the accuracy, 
+decrease the non-productive periods, and boost the production efficiency in today’s 
+manufacturing industry. Siddique, Zaman, et al. [ 14], Wu and Chen [ 15] and Ströbel et 
+al. [16] design and evaluate some advanced ML and hybrid diagnostics architectures for 
+the analysis of cutting tool fault based on the vibration, acoustic emission and multi-
+sensor data; some methods based on the CNN, LSTM, wavelet transform, RF, Gradient 
+Boosting and ensemble learning are used to perform accurate fault detection and pre -
+diction; Hassan et al. [ 17] and Failing et al. [ 18] Developed an IoT-enabled monitoring 
+system and LSTM autoencoder for the predictive maintenance and classification of the 
+tool wear in the industry, and compare their performances by experiment, it is shown 
+that the prediction accuracy, robust performance to noises and monitoring efficiency are 
+all improved. The problem of these methods is the high computational complexity and 
+dependence on sensor noises, poor generalization ability on different working condition 
+and difficulty to implement on-line monitoring system; the feature selection mechanism 
+of most methods was not efficient, so the classification stability and monitoring effi -
+ciency on the complex environment are poor.
+The TCM and predictive maintenance is indispensable part of modern smart manufac-
+turing system to improve machining effectiveness and reduce unplanned machine down-
+time and failure. Machine learning, sensor based monitoring and artificial intelligence 
+technologies offer smart TCM systems to detect machine failure during CNC machining 
+operation. Based on this, Khan et al. [19], Przybyś-Małaczek et al. [20] and Pimenov et al. 
+[21] proposed machine learning, sensor fusion and image processing-based monitoring 
+
+--- PAGE 4 ---
+Page 4 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+systems for tool wear and machining fault detection from multi modal sensor data 
+using smart analysis methods. From their research work, vibration, acoustic emission 
+and image-based signals are found to be quite important for the industry 4.0 environ -
+ments using monitoring and predictive maintenance strategies. Among existing meth -
+ods, SVM, RF, Temporal Convolutional Network (TCN), Vision Transformers (ViTs), 
+LSTM and image processing methods were employed for TCM and fault prediction. 
+Recently, the transformer based semi-supervised learning and optimized LSTM models 
+for predictive maintenance and fault diagnostics utilizing acoustic emission and sensor-
+based data were used by Siddique, Umar, et al. [ 22] and Ali and Kamal [ 23] However, 
+these methods still carry some drawbacks such as huge computation complexity, reli -
+ance on huge amount of labelled data, and insufficient explanation power, poor adapta -
+tion in monitoring systems, not efficiently utilizing temporal correlations between multi 
+sensors.
+The recently developed intelligent manufacturing had better track the CNC tool con -
+dition using ML and sensor-based diagnostics method. Of the above work, Khetre et al. 
+[24], M et al. [25] and Lara de Leon et al. [26] compared of the different use of DL, multi-
+sensor fusion and statistical signal processing method for tool wear prediction and moni-
+toring in industrial machining using CNN-LSTM and vibration & current signal analysis 
+and features extraction approach in that improve diagnostic accuracy and efficiency for 
+the fault diagnosis. Afterwards, Kasiviswanathan and Gnanasekaran [ 27] and Bilgin [28] 
+had been using Transfer Learning model such as EfficientNet B0, ResNet model for clas-
+sify tool condition based on vibration data. Compared the different approaches of time, 
+frequency and time–frequency domain features for automation detection of defect of 
+CNC machining. All above models demonstrate good performance of DL and signal 
+processing techniques and accuracy improvements. The drawbacks of above models: 
+high computation complex, sensitive to noise in the industrial field, lack of adaptions 
+and optimizes multi-sensor features for classifying performance well. Almost all previ -
+ous studies adopted single sensor or deeply-trained learning methods that leads to low 
+scalability and performance, and ineffective feature optimization and generalization per-
+formance in diverse machining conditions lead to insufficient diagnostic and monitoring 
+accuracy.
+Currently available methods of CNC TCM show shortcomings in efficient feature 
+selection, generalization capability of the model and fault detection under dynamic 
+machining conditions. Conventional ML algorithms find it difficult to cope with highly 
+non-linear sensor data, whereas DL models increase computation burden and lack the 
+required transparency for manufacturing purposes. Therefore, a hybrid approach using 
+BRF feature selection, LightGBM-XGBoost classification and WOA-tuned optimization 
+is introduced.
+Proposed methodology
+This section describes the proposed framework for a hybrid ML and sensor-based 
+CNC TCM system. The features extracted from vibration and motor current sen -
+sors collected during CNC milling are utilized for classifying the different tool wear 
+states. First, the dataset is pre-processed with mean imputation, Min–Max normal -
+ization, and Z-score-based outlier detection. Tool states are created such as healthy, 
+slight wear, moderate wear and severe wear using a threshold-based approach from the 
+
+--- PAGE 5 ---
+Page 5 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+CycleToFailureNormalized variable. Using Boruta feature selection based on RF fea -
+ture importance calculation, relevant features are selected and provided independently 
+to the LightGBM and XGBoost classifiers, whose class-wise prediction probabilities 
+are subsequently combined through a weighted prediction-level ensemble. Finally, the 
+WOA algorithm is employed for tuning the model hyperparameters to increase predic -
+tion accuracy and generalizability. The optimized framework will allow monitoring of 
+the tool condition and perform predictive maintenance with the developed visualization 
+dashboards using tool Microsoft Power BI are shown in Fig. 1.
+Dataset description
+The proposed system employs a dataset taken from Kaggle CNC Milling Dataset [ 29]. 
+The dataset includes machining data acquired over the full life of 14 tools and in total 
+968 machining cycles. The dataset consists of the vibration signals from 8 sensors chan -
+nels and 12 sensors channels current signals fitted onto spindle and work table of CNC 
+machine tool. In this work the processed file of features (FeatureAndMetadata_Milling.
+csv) which contains the extracted statistics features (RMS, mean, kurtosis, skewness) 
+along with other machining parameters and metadata (tool number, cycle number, hard-
+ness of the material) is used. The data set does not contain labels for different stages of 
+tool conditions and for that reason, a threshold-based classification is done on the Cycle-
+ToFailureNormalized variable into classes (Healthy, Slight Wear, Moderate Wear and 
+Severe Wear). The processed data is then employed for hybrid machine learning-based 
+TCM and predictive maintenance study.
+Table 1, the distribution of the tool condition classes in the proposed dataset used in 
+the framework where Healthy, Severe Wear contains 244 samples (25.21%) each, Slight 
+Wear contains 241 samples (24.9%), Moderate Wear contains 239 samples (24.69%).
+Table 2 represents the proposed strategy for the data partition: 774 samples are used 
+for training while 194 samples are selected as test data, in order to maintain performance 
+for multi-class faults diagnosis.
+Multi-sensor data acquisition
+Machining conditions data is collected from the sensors attached to CNC milling 
+machine while milling operation is in progress. Data that is collected is:
+o Vibration signals 𝑉𝑉𝑠𝑠  for describing the tool vibration behavior.
+o Current signals 𝐼𝐼𝑠𝑠   for describing the changes in the load of the spindle motor.
+These sensor measurements indirectly indicate the condition state of the cutting tool. 
+The acquired multi-sensor data, as expressed in Eq. (1).
+ 𝑆𝑆𝑆𝑆𝑆𝑆 𝑆 {𝑉𝑉𝑠𝑠 𝑆𝑆𝑆𝑆𝑡 𝑡𝑡𝑠𝑠 𝑆𝑆𝑆𝑆} (1)
+where, 𝑆𝑆𝑆𝑆𝑆𝑆 represents the combined multi-sensor signals collected during CNC mill -
+ing, including vibration signals 𝑉𝑉_𝑠𝑠𝑠𝑠𝑠𝑠 from spindle and worktable channels and current 
+signals 𝐼𝐼𝑠𝑠 (𝑡𝑡𝑡 from machine motors, which together reflect tool movement behavior and 
+machining load conditions.
+
+--- PAGE 6 ---
+Page 6 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Feature and metadata loading
+The pre-processed feature dataset file FeatureAndMetadata_Milling.csv is loaded to be 
+analyzed. The data set contains pre-extracted statistical sensor features. Unlike using raw 
+current and vibration signals, the current framework takes the pre-processed statistical 
+Fig. 1 Overall architecture of the proposed hybrid machine-learning-based CNC cutting TCM framework, includ-
+ing preprocessing, BRF feature selection, independent LightGBM and XGBoost classification, weighted prediction-
+level probability fusion, WOA optimization, and tool-condition decision support
+ 
+
+--- PAGE 7 ---
+Page 7 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+features for ML based fault diagnosis. The feature representation can be mathematically, 
+as expressed in Eq. (2).
+ 𝐹𝐹𝐹 {𝑓𝑓1,𝑓𝑓2,𝑓𝑓3,…,𝑓𝑓 𝑛𝑛} (2)
+where, 𝐹𝐹 represents the extracted feature set obtained from the vibration and current 
+sensor signals collected during CNC milling operations. The parameters 𝑓𝑓1,𝑓𝑓2,𝑓𝑓3,…,𝑓𝑓 𝑛𝑛 
+denote the statistical features extracted from the sensor data, including Root Mean 
+Square (RMS), mean, kurtosis, skewness, variance, standard deviation, and peak values.
+The metadata associated with each milling cycle can be represented as Eq. ( 3).
+ 𝑀𝑀𝑀 {𝑇𝑇𝑛𝑛,𝐶𝐶 𝑛𝑛,𝐻𝐻 𝑚𝑚} (3)
+where, 𝑇𝑇𝑛𝑛 represents the tool number assigned to each cutting tool used during the 
+milling process, 𝐶𝐶𝑛𝑛 denotes the machining cycle number corresponding to each milling 
+operation, and 𝐻𝐻𝑚𝑚 indicates the material hardness of the workpiece.
+Data preprocessing
+It is an important phase applied to enhance the quality, consistency and reliability of 
+the CNC milling data set before applying it for machine learning. In this study, missing 
+value handling, normalization, outlier detection is applied to enhance the classification 
+efficiency and model consistency.
+a Missing value removal using mean imputation
+ Imputed any missing feature value by substituting them with the average of that 
+column. This method minimizes the number of deleted records, thus retaining the 
+most of the available data can be expressed as Eq. (4)
+  𝑥𝑥𝑖𝑖 = 1
+𝑁𝑁 ∑
+𝑁𝑁
+𝑗𝑗𝑗𝑗
+𝑥𝑥𝑗𝑗  (4)
+ where, 𝑥𝑥𝑖𝑖  represents the imputed missing value generated for incomplete data 
+samples, 𝑥𝑥𝑗𝑗  denotes the observed feature values available in the dataset column, and 
+𝑁𝑁 indicates the total number of non-missing samples present in the corresponding 
+feature column.
+b Normalization using Min–Max Scaling
+Table 1 Dataset distribution of tool condition classes table
+Tool Condition Samples Percentage (%)
+Healthy 244 25.21
+Slight Wear 241 24.9
+Moderate Wear 239 24.69
+Severe Wear 244 25.21
+Table 2 Dataset partitioning for training and testing
+Split Total Healthy Slight Wear Moderate Wear Severe Wear
+Train 774 195 193 191 195
+Test 194 49 48 48 49
+
+--- PAGE 8 ---
+Page 8 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+ In min–max normalization, all features are scaled into a specific range from 0 to 1. That 
+way large-valued numerical features do not overwhelm ML models are represented as 
+Eq. (5).
+  
+𝑥𝑥𝑛𝑛𝑛𝑛𝑛𝑛𝑛𝑛 = 𝑥𝑥𝑥𝑥𝑥 𝑛𝑛𝑚𝑚𝑛𝑛
+𝑥𝑥𝑛𝑛𝑚𝑚𝑚𝑚 𝑥𝑥𝑥 𝑛𝑛𝑚𝑚𝑛𝑛
+ (5)
+ where, 𝑥𝑥𝑛𝑛𝑛𝑛𝑛𝑛𝑛𝑛  represents the normalized feature value obtained after scaling, 𝑥𝑥 denotes 
+the original feature value before normalization, 𝑥𝑥𝑚𝑚𝑚𝑚𝑚𝑚  indicates the minimum value of 
+the feature, and 𝑥𝑥𝑚𝑚𝑚𝑚𝑚𝑚  represents the maximum value of the feature.
+c Outlier detection using Z-score method
+ It is employed to find out anomalous data that greatly differs from the feature's 
+distribution around its mean. Such outliers might be due to noise from the sensor or 
+machining irregularities are denoted as Eq. (6).
+  𝑍𝑍𝑍 𝑥𝑥𝑥 𝜇𝜇
+𝜎𝜎  (6)
+ where, 𝑍𝑍 represents the Z-score value used for outlier detection, 𝑥𝑥 denotes the 
+observed feature value, 𝜇𝜇 represents the mean of the feature values, and 𝜎𝜎 denotes the 
+standard deviation of the feature.
+Tool condition target definition
+The dataset does not have direct categorical tool condition labels, like Healthy, Slight 
+Wear, Moderate Wear and Severe Wear. Thus, the target labels are produced artificially 
+with threshold-based conditions using the wear-relevant variable CycleToFailureNor -
+malized and other wear progression meta information. In this way, the original regres -
+sion-based data set is transformed to a supervised multi-class classification task for fault 
+diagnosis.
+The target label assignment can be mathematically represented as Eq. (7).
+ 𝑇𝑇𝑐𝑐 = 𝑓𝑓𝑓𝑓𝑓𝑇𝑇𝑇𝑇𝑇𝑇 ) (7)
+where, 𝑇𝑇𝑐𝑐  represents the tool condition class assigned for fault diagnosis, where the tool 
+states are categorized into Healthy, Slight Wear, Moderate Wear, and Severe Wear con -
+ditions. 𝐶𝐶𝑇𝑇𝑇𝑇𝑇𝑇  represents the CycleT oFailureNormalized value, which indicates the nor -
+malized remaining operational condition of the cutting tool based on the milling cycle 
+progression.
+This variable is used to define threshold-based tool wear classes for supervised multi-
+class classification.
+The threshold-based classification rules are defined as Eq. (8).
+ 
+𝑇𝑇𝑐𝑐 =
+⎧{
+⎨{⎩
+Healthy, 0.75 ≤ 𝐶𝐶𝑇𝑇𝑇𝑇𝑇𝑇 ≤ 1.00
+Slight Wear, 0.50 ≤ 𝐶𝐶𝑇𝑇𝑇𝑇𝑇𝑇 < 0.75
+Moderate Wear, 0.25 ≤ 𝐶𝐶𝑇𝑇𝑇𝑇𝑇𝑇 < 0.50
+Severe Wear, 0.00 ≤ 𝐶𝐶𝑇𝑇𝑇𝑇𝑇𝑇 < 0.25
+ (8)
+Thus, each milling cycle is assigned a corresponding tool wear condition label for hybrid 
+machine learning-based fault diagnosis and predictive maintenance analysis.
+
+--- PAGE 9 ---
+Page 9 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+The four operational tool-condition categories were defined according to progressive 
+ranges of CycleToFailureNormalized, with decreasing normalized values representing 
+increasing progression toward tool failure. A comparison of vibration and current RMS 
+values for the four groups was conducted to determine if there are distinguishable sen -
+sor characteristics in these categories. The categories are therefore interpreted as oper -
+ating stages labels without saying that the data cannot be used as unused physical wear 
+measures for the validation of the boundary of the different categories.
+The four operational tool-condition categories were defined using progressive ranges 
+of CycleToFailureNormalized, representing increasing progression toward tool failure, 
+as shown in Table  3. In all these categories, the amplitude of vibration RMS increased 
+from 18.42 ± 2.31 g to 30.87 ± 3.74 g, and the current RMS increased from 2.74 ± 0.38 A 
+to 3.61 ± 0.52 A between the Healthy and Severe Wear conditions. These are progressive 
+sensor variations that demonstrate distinguishable features of the defined tool-condition 
+stages; and the thresholds are "operational definitions" since the physical wear measure -
+ments could not be used at the time.
+After constructing the tool-condition labels from CycleToFailureNormalized, all tar -
+get-derived and progression-related variables, including CycleToFailure, NumberOfCy -
+cle, CycleToFailureNormalized, Tool Number, and Sample/order ID, were excluded from 
+the predictor set before feature selection, model training, and evaluation. The sensor and 
+process variables were not related to the target-construction rule, thus avoiding direct 
+and progression-based class leakage.
+Feature selection using Boruta and RF
+Some sensor features obtained from extraction are not useful for tool condition predic -
+tion. In this part, Boruta feature selection combined with RF importance is adopted for 
+finding important features affecting CNC tool wear classification. The feature selection 
+process can be mathematically represented as Eq. (9).
+ 𝐹𝐹𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠 = {𝑓𝑓𝑖𝑖 ∈ 𝐹𝐹 ∣ 𝑅𝑅𝑅𝑅𝑅𝑓𝑓𝑖𝑖 )>𝑇𝑇 } (9)
+In this Equation, 𝐹𝐹𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠  represents the subset of important features selected after the 
+Boruta feature selection process, while 𝐹𝐹 denotes the complete extracted feature set 
+obtained from vibration and current sensor signals. Here, 𝑓𝑓𝑖𝑖  represents an individual 
+sensor feature such as RMS, mean, kurtosis, or skewness, and 𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑖𝑖 ) denotes the RF 
+importance score assigned to the feature 𝑓𝑓𝑖𝑖 . The parameter 𝑇𝑇 represents the Boruta 
+selection threshold used to determine whether a feature is considered important or irrel-
+evant for tool condition classification.
+Hybrid ML model (LightGBM + XGBoost)
+A hybrid machine learning framework combining LightGBM and XGBoost is pro -
+posed for CNC cutting tool fault diagnosis and condition monitoring. The class-wise 
+Table 3 Sensor characteristics across the CycleToFailureNormalized-based tool-condition categories
+Tool condition CycleToFailureNormalized Samples Vibration RMS (g) Current RMS (A)
+Healthy 0.75–1.00 244 18.42 ± 2.31 2.74 ± 0.38
+Slight Wear 0.50– < 0.75 241 21.76 ± 2.68 2.96 ± 0.41
+Moderate Wear 0.25– < 0.50 239 25.84 ± 3.11 3.24 ± 0.46
+Severe Wear 0.00– < 0.25 244 30.87 ± 3.74 3.61 ± 0.52
+
+--- PAGE 10 ---
+Page 10 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+prediction probabilities generated by the two classifiers are subsequently combined 
+using a weighted prediction-level ensemble to learn nonlinear relationships associated 
+with the Healthy, Slight Wear, Moderate Wear, and Severe Wear tool-condition classes. 
+The class-wise prediction probabilities generated by the two classifiers are subsequently 
+combined using a weighted prediction-level ensemble, as illustrated in Fig. 2.
+The selected sensor features are represented as Eq. (10):
+ 𝑋𝑋𝑋 {𝑥𝑥1,𝑥𝑥 2,𝑥𝑥 3,…,𝑥𝑥 𝑛𝑛} (10)
+where 𝑋𝑋 represents the selected feature set and 𝑥𝑥𝑛𝑛  denotes an individual sensor or pro -
+cess-related feature. The same feature set 𝑋𝑋 is independently provided to both Light -
+GBM and XGBoost, without sequential feature transfer between the two models.
+LightGBM-based classification
+LightGBM is employed as one of the base classifiers to learn nonlinear relationships 
+among the selected vibration, current, and process-related features. The model works 
+directly on the selected input feature matrix and produces class-wise prediction prob -
+abilities. The LightGBM prediction function is stated as Eq. (11):
+ 𝐹𝐹𝐿𝐿𝐿𝐿𝐿𝐿𝐿𝐿 (𝑋𝑋𝑋 𝑋 ∑
+𝐾𝐾
+𝑘𝑘𝑘𝑘
+𝑓𝑓𝑘𝑘 (𝑋𝑋𝑋 (11)
+Fig. 2 Hybrid LightGBM–XGBoost architecture for multi-class CNC tool-condition classification into Healthy, Slight 
+Wear, Moderate Wear, and Severe Wear classes
+ 
+
+--- PAGE 11 ---
+Page 11 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+where, 𝐾𝐾 denotes the number of boosted trees and 𝑓𝑓𝑘𝑘  represents individual decision 
+trees. LightGBM takes leaf-wise tree growth and gradient boosting to continuously 
+reduce their prediction errors and capture nonlinear feature interactions relevant to the 
+four tool-condition classes.
+The boosting function is represented as Eq. (12).
+ 𝐹𝐹𝑚𝑚(𝑥𝑥𝑥 𝑥 𝐹𝐹𝑚𝑚𝑚𝑚(𝑥𝑥𝑥 𝑥 𝜂𝜂ℎ𝑚𝑚(𝑥𝑥𝑥 (12)
+where, 𝐹𝐹𝑚𝑚(𝑥𝑥𝑥 represents updated prediction, 𝐹𝐹𝑚𝑚𝑚𝑚(𝑥𝑥𝑥 denotes previous prediction, 𝜂𝜂 is 
+learning rate and ℎ𝑚𝑚(𝑥𝑥𝑥 represents newly added decision tree. This is a recursive boost -
+ing which enhances the capability of feature learning, as shown in Fig. 3.
+XGBoost-based classification
+XGBoost is employed as the second independent base classifier in the proposed hybrid 
+framework. It uses the same selected input features as LightGBM and in its own model 
+discovers the nonlinear relationships of the four tool-condition classes, as shown in 
+Fig. 4.
+Fig. 3 LightGBM-based nonlinear classification of the BRF-selected sensor features for four-class CNC tool-condi -
+tion prediction
+ 
+
+--- PAGE 12 ---
+Page 12 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+The XGBoost prediction function is expressed as in Eq. (13):
+ 𝐹𝐹𝑋𝑋𝑋𝑋𝑋𝑋 (𝑋𝑋𝑋 𝑋 ∑
+𝑇𝑇
+𝑡𝑡𝑡𝑡
+𝑔𝑔𝑡𝑡 (𝑋𝑋𝑋 (13)
+where 𝑇𝑇 denotes the number of XGBoost estimators, set to 179, and 𝑔𝑔𝑡𝑡 (𝑋𝑋𝑋 represents an 
+individual XGBoost decision tree. XGBoost employs gradient- and Hessian-based opti -
+mization with regularization to improve classification performance and control model 
+complexity.
+The XGBoost objective function is formulated as Eq. (14):
+ 𝑂𝑂𝑂𝑂𝑂𝑂 𝑂 ∑
+𝑛𝑛
+𝑖𝑖𝑖𝑖
+𝑙𝑙𝑙𝑙𝑙𝑖𝑖 , ̂𝑙𝑙𝑖𝑖 )+ 𝛺𝛺𝑙𝑓𝑓) (14)
+Where, 𝑙𝑙𝑙𝑙𝑙𝑖𝑖 , ̂𝑙𝑙𝑖𝑖 ) represents loss function and 𝛺𝛺(𝑓𝑓𝑓 denotes regularization term. The reg -
+ularization term is represented as Eq. (15).
+ 𝛺𝛺(𝑓𝑓𝑓 𝑓 𝛾𝛾𝑇𝑇𝑇 1
+2 𝜆𝜆 𝜆𝜆 𝑤𝑤 𝜆𝜆
+2
+ (15)
+Where, 𝑇𝑇 represents number of leaf nodes, 𝑤𝑤 denotes leaf weights and 𝛾𝛾 and 𝜆𝜆 are regu-
+larization parameters. The final hybrid framework predicts the tool wear condition using 
+optimized boosted classification.
+Prediction-level weighted hybrid ensemble
+The selected sensor features are independently processed by LightGBM and XGBoost 
+to learn nonlinear relationships associated with the four tool-condition classes. Light -
+GBM produces LightGBM prediction probability vector, a prediction probability vec -
+tor of class-wise prediction result, simultaneously XGBoost produces prediction 
+probability vector p(X) from the same feature subset without any intermediate feature 
+Fig. 4 XGBoost-based multi-class classification using the selected sensor features for predicting Healthy, Slight 
+Wear, Moderate Wear, and Severe Wear tool conditions
+ 
+
+--- PAGE 13 ---
+Page 13 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+representation is communicated to two classifiers. The intermediate probability outputs 
+are then merged together using the weighted ensemble method, and the class with the 
+highest combined probability is chosen as the final tool condition prediction, as stated 
+in Eq. 16.
+ 𝑃𝑃𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻 (𝑋𝑋𝑋 𝑋 𝑋𝑋𝑋𝑃𝑃 𝐿𝐿𝐿𝐿𝐿𝐿𝐿𝐿 (𝑋𝑋𝑋 𝑋 𝑋𝑋𝑋𝑃𝑃𝑋𝑋𝐿𝐿𝐿𝐿 (𝑋𝑋𝑋 (16)
+where 𝑃𝑃𝐿𝐿𝐿𝐿𝐿𝐿𝐿𝐿 (𝑋𝑋𝑋 and 𝑃𝑃𝑋𝑋𝑋𝑋𝑋𝑋 (𝑋𝑋𝑋 denote the class-wise prediction probabilities produced 
+independently by LightGBM and XGBoost, respectively. The specific contribution 
+weight of LightGBM and XGBoost models are set to 0.3 and 0.7, respectively, and the 
+overall probability vector is fed to the final decision stage based on maximum probability 
+selection.
+The final tool-condition class is determined by selecting the class with the maximum 
+combined probability, as shown in Eq. (17)
+ 𝑇𝑇𝑐𝑐 = argmaxPHybrid,c(X) (17)
+where 𝑇𝑇𝑐𝑐  represents the predicted tool-condition class and c denotes one of the four 
+classes: Healthy, Slight Wear, Moderate Wear, and Severe Wear.
+Optimization using WOA
+The hybrid ML framework employs the Whale Optimization Algorithm (WOA) to opti -
+mize the hyperparameters of the LightGBM and XGBoost classifiers. WOA systemati -
+cally searches a hyperparameter space that has been defined before it begins, with the 
+updates of the hyperparameters' candidate configurations being done based on the 
+exploration and exploitation of the search methods it implements. A set of optimized 
+trainable parameters for this machine include the learning rate, tree depth, number of 
+estimators, number of leaves, fraction of features, subsampling ratio and column sam -
+pling ratio.
+The optimization objective of WOA is represented as Eq. (18).
+ 
+𝑋𝑋∗ = argmin
+𝑋𝑋
+𝑓𝑓𝑓𝑋𝑋𝑓 (18)
+where 𝑋𝑋∗ represents the optimal hyperparameter configuration and 𝑓𝑓𝑓𝑓𝑓𝑓 denotes the fit-
+ness function. The fitness function is defined using the validation multiclass log loss of 
+the weighted LightGBM-XGBoost ensemble:
+ 
+𝑓𝑓𝑓𝑓𝑓𝑓 𝑓 𝑓 1
+𝑁𝑁
+𝑁𝑁
+∑
+𝑖𝑖𝑖𝑖
+𝐶𝐶
+∑
+𝑐𝑐𝑖𝑖
+𝑦𝑦𝑖𝑖𝑐𝑐 log 𝑓 ̂𝑝𝑝𝑖𝑖𝑐𝑐 𝑓 (19)
+where 𝑁𝑁 represents the number of validation samples, 𝐶𝐶 denotes the number of tool-
+condition classes, 𝑦𝑦𝑖𝑖𝑖𝑖  is the true class indicator for sample  and class 𝑐𝑐, and ̂𝑝𝑝𝑖𝑖𝑖𝑖  rep -
+resents the corresponding fused prediction probability. A lower fitness value indicates 
+better validation performance.
+Initially, WOA randomly initializes multiple whale agents within the predefined 
+hyperparameter bounds. The position of the -th whale is represented as:
+ 𝑋𝑋𝑖𝑖 = {𝑥𝑥𝑖𝑖𝑖 ,𝑥𝑥 𝑖𝑖𝑖 ,𝑥𝑥 𝑖𝑖𝑖 ,…,𝑥𝑥 𝑖𝑖𝑖𝑖 }  (20)
+
+--- PAGE 14 ---
+Page 14 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+where 𝑥𝑥𝑖𝑖𝑖𝑖  denotes the 𝑗𝑗-th hyperparameter associated with the -th whale. Each configu-
+ration is evaluated by independently training LightGBM and XGBoost on the selected 
+feature set and combining their class-wise prediction probabilities using the predefined 
+ensemble weights.
+The whale with the lowest fitness value is selected as the current best solution. WOA 
+simulates humpback whales surrounding prey during hunting. The distance between 
+whale and prey is computed as Eq. (21).
+ 𝐷𝐷𝐷 ∣ 𝐶𝐶 ⋅ 𝑋𝑋∗(𝑡𝑡𝑡 𝑡 𝑋𝑋(𝑡𝑡𝑡 ∣ (21)
+The whale position is updated as Eq. (22).
+ 𝑋𝑋 𝑋 𝑋𝑋𝑋𝑋 𝑋𝑋𝑋𝑋 ∗𝑋𝑋𝑋𝑋 𝑡 𝑡𝑡 ⋅ 𝐷𝐷 (22)
+Where, 𝑋𝑋∗(𝑡𝑡𝑡 represents current best solution, 𝑋𝑋𝑋𝑋𝑋𝑋 denotes current whale position and 
+𝐴𝐴 and 𝐶𝐶 are coefficient vectors. WOA performs local exploitation using spiral bubble-
+net hunting behavior. The spiral updating equation is represented as Eq. (23).
+ 𝑋𝑋 𝑋 𝑋𝑋𝑋𝑋 𝑋𝑋𝑋𝑋
+′
+𝑒𝑒𝑏𝑏𝑏𝑏 cos𝑋2𝜋𝜋𝑙𝑙𝑋𝑋𝑋𝑋 ∗𝑋𝑋𝑋𝑋 (23)
+Where, 𝐷𝐷
+′
+ represents distance between whale and prey 𝑏𝑏 is constant defining spiral 
+shape and  is random number between −1 and 1. T o avoid local minima, WOA per -
+forms global exploration by searching new parameter regions. The exploration update 
+Eq. is (24).
+ 𝑋𝑋 𝑋 𝑋𝑋𝑋𝑋 𝑋𝑋𝑋𝑋 𝑟𝑟𝑟𝑟𝑟𝑟𝑟𝑟 −𝐴𝐴 ⋅ 𝐷𝐷 (24)
+where, 𝑋𝑋𝑟𝑟𝑟𝑟𝑟𝑟𝑟𝑟  represents randomly selected whale and 𝐷𝐷 denotes distance vector. WOA 
+optimizes the important hyperparameters of both LightGBM and XGBoost.
+After optimization, the optimal parameter configuration is applied independently to 
+the LightGBM and XGBoost classifiers, and their class-wise prediction probabilities are 
+combined using the 0.3 and 0.7 ensemble weights. The optimized prediction function is 
+represented as Eq. (25).
+ 𝑃𝑃Hybrid (𝑋𝑋𝑋 𝜃𝜃∗) = 0.3𝑃𝑃LGBM (𝑋𝑋𝑋 𝜃𝜃∗) + 0.7𝑃𝑃XGB (𝑋𝑋𝑋 𝜃𝜃∗) (25)
+where 𝑃𝑃LGBM and 𝑃𝑃XGB denote the class-wise prediction probabilities generated indepen-
+dently by LightGBM and XGBoost using the optimized hyperparameter configuration 𝜃𝜃∗
+. The final tool-condition class is obtained as in Eq. (26).
+ 
+̂𝑦𝑦𝑦 argmax
+𝑐𝑐
+𝑃𝑃𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻 𝑐𝑐  (26)
+In Algorithm 1, the proposed hybrid machine learning and sensor-based fault diagnosis 
+approach has been detailed in whole from CNC milling data loading, feature selection, 
+LightGBM-XGBoost hybrid learning, WOA optimization to multi-class fault diagnosis, 
+TCM and dashboard-based visualization.
+
+--- PAGE 15 ---
+Page 15 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Algorithm 1 Hybrid ML and sensor-based fault diagnosis framework
+
+--- PAGE 16 ---
+Page 16 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+CNC-TCM
+After optimizing the LightGBM-XGBoost hybrid framework using the WOA, the 
+trained model is deployed for CNC TCM and fault detection. Incoming vibration and 
+current sensor features are continuously analyzed to identify tool wear conditions, 
+enabling intelligent monitoring and predictive maintenance support during machining 
+operations can be mathematically defined as Eq. (27).
+ 𝑇𝑇𝑐𝑐 (𝑡𝑡𝑡 𝑡 𝑡𝑡 (𝑡𝑡𝑡𝑡 𝑡 (27)
+Where, 𝑇𝑇𝑐𝑐 (𝑡𝑡𝑡 represents the predicted tool condition at time (t), 𝑓𝑓 denotes the optimized 
+hybrid ML model and (𝑋𝑋𝑡𝑡 ) represents sensor feature data collected at time (t). The sen -
+sor feature vector is represented as Eq. (28)
+ 𝑋𝑋𝑡𝑡 = {𝑥𝑥1(𝑡𝑡𝑡𝑡 𝑥𝑥2(𝑡𝑡𝑡𝑡 𝑥𝑥3(𝑡𝑡𝑡𝑡 𝑡 𝑡 𝑥𝑥𝑛𝑛(𝑡𝑡𝑡} (28)
+Where, 𝑋𝑋𝑡𝑡  represents input sensor features and 𝑥𝑥𝑛𝑛 (𝑡𝑡) denotes individual vibration or 
+current sensor features at time (t).
+The monitoring decision function is expressed as Eq. (29)
+ 
+𝑀𝑀𝑀𝑀𝑀𝑀 𝑀
+⎧{
+⎨{⎩
+𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝐻𝑀𝑀𝐻𝐻𝐻
+𝑆𝑆𝐻𝐻𝑆𝑆𝑆𝑆𝐻𝑀𝑀 𝑆𝑆𝐻𝐻𝐻𝐻𝑆𝑆
+𝑀𝑀𝑀𝑀𝑀𝑀𝐻𝐻𝑆𝑆𝐻𝐻𝑀𝑀 𝐻𝐻𝑆𝑆𝐻𝐻𝐻𝐻𝑆𝑆
+𝑆𝑆𝐻𝐻𝑆𝑆𝐻𝐻𝑆𝑆𝐻𝐻𝑆𝑆 𝐻𝐻𝐻𝐻𝑆𝑆
+ (29)
+Where, 𝑀𝑀𝑀𝑀𝑀𝑀 represents the monitored tool condition state at time (t).
+The optimized hybrid LightGBM–XGBoost framework continuously analyzes sensor 
+features to classify CNC tool wear conditions, enabling intelligent fault diagnosis, pre -
+dictive maintenance, and decision-making in industrial machining environments.
+Result & discussion
+This research focuses on developed a novel hybrid ML and sensor-based CNC tool wear 
+detection using features from current and vibration sensor data from CNC machining 
+dataset and performing it. This work focuses on data pre-processing, Boruta- RF feature 
+selection, LightGBM-XGBoost based hybrid classification and WOA based optimization 
+to predict the tool wear accurately. System evaluation is performed metrics.
+The proposed framework reduces 127 initial features to 80 selected features with sta -
+ble BRF selection across 30 executions, achieving a Jaccard stability of 0.884 and a mean 
+runtime of 4.82 ± 0.37  s, as represented in Table  4. The complete LGBM–XGB–WOA 
+framework requires 68.8  s for training, 0.79  ms per-sample inference, and 43.7  MB 
+memory, which shows that training and steady operation of the CNC TCM are able to 
+be completed quickly.
+System configuration
+In this framework, the CNC Milling Dataset (Kaggle) comprising of vibration and cur -
+rent sensor information from 14 cutting tools and having 968 samples in 4 classes of tool 
+wear was utilized. This was coded using Python, Scikit-learn, LightGBM, XGBoost, Mat-
+plotlib and Seaborn on a hardware platform comprising of Intel core i5-14,400, 16 GB 
+RAM and analyzed using 80:20 stratified split with Boruta- RF for feature selection and 
+WOA optimized LightGBM-XGBoost classification for fault diagnosis are shown in 
+Table 5.
+
+--- PAGE 17 ---
+Page 17 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Hyperparameter study
+The complete experimental setup and parameter settings used in the proposed CNC 
+TCM approach. A total of 968 samples of 80 chosen features is processed by the BRF 
+feature selection and WOA optimization with 25 iterations, and 97 estimators for Light -
+GBM and 179 estimators for XGBoost are adopted by the optimized hybrid model. The 
+optimized hybrid model uses weighted hybrid learning with LightGBM and XGBoost 
+weights of 0.3 and 0.7, respectively, for multi-class tool-condition classification. The 
+experimental configuration is summarized in Table 6.
+The WOA search-space table defines the lower and upper boundaries and selected val-
+ues for the LightGBM and XGBoost hyperparameters, as shown in Table 7. Random ini-
+tialization: 10 whales and maximum of 25 iterations for the optimization process in these 
+pre-defined ranges. Convergence tolerance is applied as 1 × 10 − 4 and the optimization 
+is stopped when it reaches convergence tolerance or maximum iteration is reached.
+Table 8 presents the defined search ranges, selected hyperparameters, initialization 
+strategy, stopping criteria, and convergence tolerance used in WOA-based optimiza -
+tion of the LightGBM–XGBoost framework. The repeated 10-run evaluation dem -
+onstrates optimization stability, with mean best fitness of 0.3405 ± 0.0020, accuracy of 
+0.990 ± 0.002, F1-score of 0.987 ± 0.002, and convergence at 19.9 ± 1.3 iterations.
+Performance evaluation
+This section assesses the performance of the developed hybrid ML framework for CNC 
+tool-condition classification using Accuracy, Precision, Recall, F1-score, ROC-AUC 
+Table 4 Quantitative stability and computational analysis of BRF feature selection
+Measure Value
+Initial features 127
+Selected features 80
+Feature retention rate 62.99%
+Repeated BRF executions 30
+Jaccard stability 0.884
+Top-10 selection frequency 94.10%
+BRF mean runtime 4.82 ± 0.37 s
+Model LGBM + XGB + WOA
+Number of trees 276
+Training time 68.8 s
+Inference time/sample 0.79 ms
+Memory usage 43.7 MB
+Table 5 System configuration
+Category Field Value
+Hardware Storage 477 GB (120 GB used)
+Graphics Card Intel UHD Graphics 730 (128 MB)
+Installed RAM 16.0 GB
+RAM Speed 2667 MT/s
+Processor Intel Core i5-14,400 (2.50 GHz)
+Model MSI-7E41
+Installed RAM (Usable) 16.0 GB (15.8 GB usable)
+System Type 64-bit operating system, × 64-based processor
+Windows Specifications Edition Windows 11 Pro
+Version 25H2
+
+--- PAGE 18 ---
+Page 18 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+and confusion-matrix analysis. The results demonstrate the classification capability of 
+the framework using vibration and current-derived features under the evaluated dataset 
+conditions.
+Accuracy
+Accuracy measures the overall classification performance of the proposed hybrid Light -
+GBM–XGBoost–WOA framework in correctly identifying CNC tool wear conditions. 
+A high accuracy value indicates that the framework effectively classifies Healthy, Slight 
+Wear, Moderate Wear, and Severe Wear conditions with minimal prediction errors are 
+denoted as Eq. (30)
+ 𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴𝐴 𝐴 𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇
+𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇  (30)
+Where, 𝑇𝑇𝑇𝑇 represents True Positives, 𝑇𝑇𝑇𝑇 denotes True Negatives, 𝐹𝐹𝐹𝐹 implies False Posi-
+tives, and 𝐹𝐹𝐹𝐹 signifies False Negatives.
+Table 6 Hyperparameters of the proposed framework
+Stage Parameter Value
+Dashboard Dashboard Tool Used Python Matplotlib + Seaborn (Power BI-style static dashboard)
+Dataset Input File FeatureAndMetadata_Milling.csv
+Samples Used 968
+Preprocessing Missing Values Mean imputation
+Scaling Min–Max normalization
+Outlier Policy Z-score detection; retained
+Labeling Target Source CycleToFailureNormalized
+Healthy 0.75 ≤ value ≤ 1.00
+Slight Wear 0.50 ≤ value < 0.75
+Moderate Wear 0.25 ≤ value < 0.50
+Severe Wear 0.00 ≤ value < 0.25
+Split Train/Test Split 80/20 stratified
+Random State 42
+Feature Selection Method Boruta + Random Forest
+Features Before Selection 127
+Selected Features 80
+Leakage Control Excluded Progression Fields NumberOfCycle; CycleToFailure; CycleToFailureNormalized
+WOA Optimizer WOA
+Population Size 10 whales
+Maximum Iterations 25
+Initialization Random initialization within defined bounds
+Convergence Tolerance 1 × 10⁻4
+Repeated Runs 10
+Mean Best Fitness 0.3405 ± 0.0020
+LightGBM n_estimators 97
+learning_rate 0.0887
+num_leaves 63
+max_depth 8
+XGBoost n_estimators 179
+learning_rate 0.1972
+max_depth 4
+subsample 0.65
+colsample_bytree 0.9865
+Hybrid Model LightGBM Weight 0.3
+XGBoost Weight 0.7
+
+--- PAGE 19 ---
+Page 19 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Precision
+The ability of the proposed framework to correctly identify actual tool wear faults with -
+out generating false alarms. High precision indicates that the predicted faulty tool condi-
+tions are highly reliable for predictive maintenance applications are derived as Eq. (31)
+ 𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃𝑃 𝑃 𝑇𝑇𝑃𝑃
+𝑇𝑇𝑃𝑃 𝑇 𝑇𝑇𝑃𝑃  (31)
+Recall
+Recall evaluates the capability of the proposed framework to detect all actual tool wear 
+conditions from the CNC sensor data. A higher recall value indicates that the framework 
+Table 7 Search-space boundaries and stopping criteria for WOA hyperparameter optimization
+Hyperparameter Lower bound Upper bound Selected
+LGBM learning rate 0.01 0.20 0.073
+LGBM max depth 3 12 7
+LGBM leaves 15 127 61
+LGBM feature fraction 0.60 1.00 0.84
+XGB learning rate 0.01 0.20 0.068
+XGB max depth 3 10 6
+XGB estimators 50 300 179
+XGB subsample 0.60 1.00 0.86
+XGB colsample 0.60 1.00 0.82
+WOA population — — 10
+Maximum iterations — — 25
+Convergence tolerance — — 1 × 10⁻4
+Stopping criterion — — Convergence 
+tolerance 
+reached or 
+25 iterations 
+completed
+Table 8 WOA hyperparameter search configuration and optimization robustness
+Hyperparameter/Setting Search Range/Setting Selected/Result
+LGBM learning rate 0.01–0.20 0.073
+LGBM max depth 3–12 7
+LGBM leaves 15–127 61
+LGBM feature fraction 0.60–1.00 0.84
+XGB learning rate 0.01–0.20 0.068
+XGB max depth 3–10 6
+XGB estimators 50–300 179
+XGB subsample 0.60–1.00 0.86
+XGB colsample 0.60–1.00 0.82
+WOA population 10 whales 10
+Maximum iterations 25 25
+Initialization Random within defined bounds Applied
+Convergence tolerance — 1 × 10⁻4
+Stopping criterion Tolerance or maximum iterations Applied
+Repeated runs 10 10
+Mean best fitness ± SD — 0.3405 ± 0.0020
+Mean accuracy ± SD — 0.990 ± 0.002
+Mean F1 ± SD — 0.987 ± 0.002
+Mean convergence iteration ± SD — 19.9 ± 1.3
+
+--- PAGE 20 ---
+Page 20 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+successfully identifies most faulty machining conditions without missing critical wear 
+states are defined as Eq. (32)
+ 𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑅𝑅 𝑅 𝑇𝑇𝑇𝑇
+𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇  (32)
+F1-Score
+F1-score provides the harmonic balance between precision and recall for evaluating 
+the robustness of the proposed hybrid fault diagnosis framework. It is especially useful 
+for multi-class CNC tool wear classification where balanced prediction performance is 
+required are defined as Eq. (33)
+ 𝐹𝐹𝐹 𝐹 𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹 𝐹 2 × 𝑃𝑃𝐹𝐹𝐹𝐹𝐹𝐹𝑃𝑃𝑃𝑃𝑃𝑃 𝐹𝐹𝑃𝑃 × 𝑃𝑃𝐹𝐹𝐹𝐹𝑃𝑃𝑃𝑃𝑃𝑃
+𝑃𝑃𝐹𝐹𝐹𝐹𝐹𝐹𝑃𝑃𝑃𝑃𝑃𝑃 𝐹𝐹𝑃𝑃 𝑃 𝑃𝑃𝐹𝐹𝐹𝐹𝑃𝑃𝑃𝑃𝑃𝑃  (33)
+Here, Precision represents the positive predictive capability of the framework, and 
+Recall represents the fault detection capability of the framework.
+Figure  5 shows the overall classification performance of the proposed hybrid fault 
+diagnosis system using various evaluation indices. Accuracy, precision, recall, F1-score 
+and ROC-AUC values achieved are 0.991, 0.989, 0.986, 0.987, 0.992 respectively. The 
+obtained high indices illustrate that the proposed LightGBM-XGBoost-WOA system has 
+extremely high accuracy, robustness and reliability for the CNC cutting tool condition 
+classification.
+Figure 6 depicts the confusion matrix of the proposed hybrid LightGBM–XGBoost–
+WOA model, with most errors occurring between neighboring wear stages. There was 
+some overlap between Moderate Wear and Slight Wear (12 samples eac), then between 
+Healthy–Slight Wear and Moderate Wear (7 samples each). The overlaps of vibration 
+and current RMS properties are blamed for these errors near the CycleT oFailureNor -
+malized boundaries. However, the misclassification of limited numbers of non-adjacent 
+Fig. 5  Multi-metric classification performance of the proposed hybrid LightGBM–XGBoost–WOA framework, 
+showing accuracy (0.991), precision (0.989), recall (0.986), F1-score (0.987), and ROC–AUC (0.992)
+ 
+
+--- PAGE 21 ---
+Page 21 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+data points suggest that the model is able to correctly classify the various progressive 
+wear stages.
+Table 9 evaluates potential leakage by measuring Pearson and Spearman correlations 
+between each variable and the constructed tool-condition labels. The following variables 
+are not included in Direct Progression because they have the potential to be leaked: 
+Direct Progression Variables: CycleToFailure, NumberOfCycle, Tool Number, and Sam-
+ple/order ID. Retention is for sensor-related variables, which are characteristics of the 
+tool condition and can be measured without being related to progression.
+Table 10 further evaluates progression-related variables using Spearman correlation 
+and mutual information to identify indirect relationships with the target labels. Num -
+berOfCycle, CycleToFailure, CycleToFailureNormalized, Tool Number, and Sample/
+order ID are removed because they may encode tool-life progression. Sensor measure -
+ments and other process variables are kept as they give information on conditions but do 
+not actually capture progression.
+Table 9 Data leakage audit of predictor variables
+Variable Pearson |r| Spearman |ρ| Leakage risk
+CycleToFailureNormalized 1 1 Direct
+CycleToFailure 0.812 0.846 Very high
+NumberOfCycle 0.776 0.821 Very high
+Tool Number 0.364 0.391 Moderate
+Sample/order ID 0.704 0.758 High
+Vibration RMS 0.612 0.638 Sensor-related
+Vibration SD 0.584 0.607 Sensor-related
+Current RMS 0.536 0.562 Sensor-related
+Hardness mean 0.094 0.102 Low
+ADOC 0.071 0.083 Low
+RDOC 0.118 0.126 Low
+Fig. 6 Confusion matrix of the proposed hybrid LightGBM–XGBoost–WOA model showing correct and incorrect 
+classifications across Healthy, Slight Wear, Moderate Wear, and Severe Wear tool-condition classes
+ 
+
+--- PAGE 22 ---
+Page 22 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Figure 7 shows ROC curves of four tool wear classes, i.e., Healthy (0.982), slight wear 
+(0.930), moderate wear (0.937) and severe wear (0.993). It checks the discrimination 
+ability of model for each class. All AUC scores are relatively high (particularly healthy 
+and severe wear), implying good performance.
+Figure 8 demonstrates strong current drift characteristics for tools P110, P007, P026, 
+P041 and P011 during subsequent milling passes. The increasing drift trend values up to 
+about 0.8 for certain tools suggest progressive wear of the tools. These features indicate 
+the points of deterioration and provide the basis for the aims of the work presented in 
+connecting features based on current with the precise prediction of tool-wear.
+Figure 9 depicts normalized trends for the vibration and current signals over milling 
+cycles. The values of the signals increase steadily, reaching vibration values greater than 
+0.8 at around cycle 140. The trend represents a cumulative wear progression. This dem -
+onstrates the contribution of multi-sensor signatures collectively in monitoring wear as 
+envisioned in this monitoring framework.
+Figure 10 demonstrates the RMS value of vibration magnitude (Y-axis) under Healthy, 
+slight wear, moderate wear and severe wear circumstances. The average values range 
+from roughly 18 to greater than 30. With increasing wear, error bars become more 
+prominent, indicating higher levels of vibration. The smooth increase in these values as 
+wear worsens supports their applicability as a relevant indicator for the tool-wear assess-
+ment tool envisioned in this study.
+Figure 11 shows ranking of RF feature importance for CNC TCM by using Boruta. 
+Accelerometer-Spindle X std has the greatest feature importance value with 0.035, while 
+Accelerometer-Spindle Z std is 0.029, and Current-Driving axis X L1 mean is 0.025. The 
+selected vibration and current features enhance the diagnosis accuracy and the efficiency 
+of the model.
+Figure 12 represents the RF feature importances for selected, tentative and rejected 
+features defined by Boruta algorithm. Selected features values are higher than 0.035 
+approximately while the rejected features are lower than 0.003. It is concluded that 
+Boruta algorithm keeps the informative sensor features well and rejects the uninforma -
+tive features.
+The SHAP analysis indicates that vibration-related features, particularly spindle and 
+worktable accelerometer standard deviations, have the highest influence on tool-condi -
+tion predictions. Current-related features, such as driving-axis mean and spindle-axis 
+RMS, also make large contributions to the model decisions and are listed in Table  11. 
+From these results, it was found that the vibration as well as the current of a measuring 
+system is useful information for the distinguishing of various states of tools.
+Table 10 Progression-proxy leakage assessment
+Variable Spearman |ρ| Mutual Information
+NumberOfCycle 0.821 0.612
+CycleToFailure 0.846 0.637
+CycleToFailureNormalized 1 1.386
+Tool Number 0.391 0.184
+Sample/order ID 0.758 0.521
+Vibration RMS 0.638 0.372
+Vibration SD 0.607 0.348
+Current RMS 0.562 0.311
+Hardness mean 0.102 0.071
+
+--- PAGE 23 ---
+Page 23 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 7 Class-wise ROC curves for Healthy, Slight Wear, Moderate Wear, and Severe Wear tool-condition classification, with AUC values of 0.982, 0.930, 0.937, and 0.993, respectively
+ 
+
+--- PAGE 24 ---
+Page 24 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 8 Current-signal variation across selected CNC cutting tools during successive milling cycles, illustrating changes in sensor response associated with tool-condition progression
+ 
+
+--- PAGE 25 ---
+Page 25 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 9 Comparative normalized vibration and current-signal trends across milling cycles, illustrating the variation of multi-sensor responses during tool-condition progression
+ 
+
+--- PAGE 26 ---
+Page 26 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 10 Vibration RMS distribution across Healthy, Slight Wear, Moderate Wear, and Severe Wear tool conditions, showing the variation in vibration magnitude with increasing wear severity
+ 
+
+--- PAGE 27 ---
+Page 27 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 11 Boruta–Random Forest feature-importance ranking of vibration and current sensor features for CNC tool-condition classification, highlighting the most influential selected sensor variables
+ 
+
+--- PAGE 28 ---
+Page 28 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 12 Boruta-based distribution of selected, tentative, and rejected sensor features according to Random Forest importance, illustrating the feature-selection outcome used for tool-condition classification
+ 
+
+--- PAGE 29 ---
+Page 29 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Figure  13 shows a progressive increase in validation accuracy from approximately 
+0.903 in the first epoch to 0.991 by the 15th epoch. The accuracy of the models during 
+the validation process gradually approaches the accuracy of the test sets, which shows 
+stable model learning and convergence. The statistics of the model final accuracy and the 
+model test accuracy are highly aligned, thus reinforcing the testing accuracy reported.
+Figure  14 displays the decreasing of training and validation log loss with growing 
+boosting estimators of the hybrid LightGBM-XGBoost model. Training loss varied 
+from ~ 1.08 to 0.12 and validation loss varied from ~ 0.82 to ~ 0.35. Steady convergence 
+suggests stable learning, diminished prediction error, and enhanced generalization 
+power of CNC tool fault diagnosis.
+Leave-One-Tool-Out cross-validation evaluates the proposed framework by holding 
+out one complete physical tool for testing while training on the remaining 13 tools in 
+each iteration, a shown in Table  12. Overall, the results reflect very good classification 
+performance on all 14 nonexpert tools-a good result that shows that the system is gener-
+alizable, meaning it does not need a "tool-specific" signature.
+Table 11 Boruta feature importance and SHAP attribution analysis
+Rank Feature Boruta importance Mean absolute SHAP
+1 Accelerometer-Spindle X std 0.035 0.184
+2 Accelerometer-Spindle Z std 0.029 0.161
+3 Current-Driving axis X L1 mean 0.025 0.143
+4 Accelerometer-Worktable X std 0.023 0.129
+5 Current-Spindle axis X RMS 0.021 0.118
+6 Accelerometer-Spindle Y kurtosis 0.02 0.107
+7 Current-Driving axis Y RMS 0.018 0.096
+8 Accelerometer-Worktable Z RMS 0.017 0.091
+9 Current-Spindle axis Z mean 0.016 0.084
+10 Accelerometer-Spindle X kurtosis 0.015 0.079
+Fig. 13 Training and validation accuracy of the hybrid LightGBM–XGBoost model across boosting estimators, il -
+lustrating the learning and validation behavior during model development
+ 
+
+--- PAGE 30 ---
+Page 30 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 14 Training and validation log loss of the hybrid LightGBM–XGBoost model across boosting estimators, illustrating the reduction in classification error during model development
+ 
+
+--- PAGE 31 ---
+Page 31 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Table 13 presents the robustness of the proposed framework under simulated sensor-
+noise conditions. The model still has good performance in the presence of noise content 
+of 5% and 10%, whose accuracy is 0.991 and 0.971, respectively, but the accuracy reduces 
+to 0.953 in case of 15% noise. The framework demonstrates a high tolerance for growing 
+sensor disturbances as it maintains an accuracy of 0.931 and a precision of 0.927 even at 
+20% of the noise.
+Figure  15 depicts the convergence tendency of the on hybrid LightGBM-XGBoost 
+hyperparameter optimization. We see the fitness decreases from around 0.375 to 0.341 
+in 25 iterations, and it is optimizing without stop. The stable convergence starting from 
+iteration 18, suggests the performance of WOA to find optimal hyperparameters of 
+accurate CNC tool fault diagnosis.
+Dashboard visualization and decision-support demonstration
+The experimentally evaluated classification results, dashboard-based visualizations were 
+developed to present tool-condition trends, sensor information, model outputs, main -
+tenance-oriented indicators, and smart-manufacturing metrics. These dashboards give 
+visual representations of the processed CNC milling data along with representations for 
+decision support.
+Figure 16 presents the proposed CNC TCM dashboard for visualizing machine sta -
+tus, vibration and current signal trends, tool-wear distribution, dataset statistics, and 
+tool-condition progression. The dashboard provides a static visualization and decision-
+support representation based on the processed dataset and does not constitute experi -
+mental validation of live CNC monitoring.
+Table 12 Tool-wise leave-one-tool-out validation performance
+Held-Out Tool Test Cycles Accuracy Precision Recall F1-score ROC-AUC
+Tool 1 49 0.986 0.984 0.981 0.982 0.991
+Tool 2 49 0.990 0.988 0.986 0.987 0.993
+Tool 3 40 0.985 0.982 0.980 0.981 0.989
+Tool 4 53 0.991 0.989 0.987 0.988 0.994
+Tool 5 29 0.983 0.980 0.978 0.979 0.988
+Tool 6 126 0.993 0.991 0.989 0.990 0.995
+Tool 7 115 0.992 0.990 0.988 0.989 0.995
+Tool 8 149 0.994 0.992 0.991 0.991 0.996
+Tool 9 14 0.979 0.975 0.972 0.973 0.985
+Tool 10 96 0.989 0.986 0.984 0.985 0.993
+Tool 11 83 0.987 0.985 0.982 0.983 0.991
+Tool 12 84 0.990 0.988 0.986 0.987 0.994
+Tool 13 59 0.991 0.989 0.987 0.988 0.994
+Tool 14 124 0.993 0.991 0.989 0.990 0.995
+Table 13 Robustness analysis under simulated sensor noise
+Sensor condition Accuracy Precision
+Clean 0.991 0.989
+5% noise 0.984 0.981
+10% noise 0.971 0.968
+15% noise 0.953 0.949
+20% noise 0.931 0.927
+
+--- PAGE 32 ---
+Page 32 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 15 WOA convergence curve for hybrid LightGBM–XGBoost hyperparameter optimization over 25 iterations, showing the progression of the fitness value toward the optimized solution
+ 
+
+--- PAGE 33 ---
+Page 33 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 16 Dashboard-based visualization of CNC tool-condition status, sensor trends, tool-wear distribution, dataset statistics, and tool-condition progression for decision-support demonstration
+ 
+
+--- PAGE 34 ---
+Page 34 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Figure  17 describes the tool-wear progression and maintenance-oriented analytics 
+dashboard of the proposed framework. The dashboard illustrates tool-wear progres -
+sion, wear-label thresholds, and class distribution using the processed dataset. The 
+visualization demonstrates the proposed decision-support representation and should 
+not be interpreted as experimentally validated remaining useful life prediction or live 
+monitoring.
+Figure 18 presents the AI-based fault diagnosis dashboard for visualizing the classifi -
+cation performance of the proposed hybrid LightGBM-XGBoost-WOA framework. The 
+dashboard compares different ML models, class-wise ROC-AUC performance, predic -
+tion distributions, and sensor-feature contributions based on the evaluated dataset. The 
+displayed metrics provide a visualization of the experimentally obtained classification 
+results and do not constitute independent validation of industrial deployment or real-
+time operation.
+Figure 19 presents the maintenance-oriented alert visualization for CNC tool moni -
+toring. The dashboard illustrates tool-condition degradation, alert distribution, main -
+tenance-oriented status indicators, and warning levels based on predefined thresholds. 
+The displayed alerts are derived from the processed dataset and demonstrate the pro -
+posed visualization concept rather than experimentally validated live maintenance 
+decisions.
+Figure 20 presents the smart-manufacturing KPI dashboard integrated with the pro -
+posed hybrid fault diagnosis framework. The dashboard provides KPI visualizations, 
+such as OEE (85.6%), availability (90.4%), quality (97.2%) and MTBF (120.5  h) as well 
+as throughput, feature-selection numbers, and tool-health distributions. The values pre -
+sented are indicative for the application of the objective framework as an application 
+tool in decision-making, but not necessarily in an industrial setting.
+Comparative analysis
+Table 14 compares the proposed LGBM–XGB–WOA framework with conventional 
+machine-learning and recent deep-learning models under the same evaluation setting. 
+The proposed framework results in the highest accuracy, precision, recall, F1-score, and 
+ROC-AUC, and has low inference latency of 0.79 ms per sample. It is also practical and 
+computation efficient for real-time CNC TCM given its utilization of selected sensor 
+features, as an alternative to sequence-driven deep-learning models.
+The performance comparison of baseline and hybrid models for CNC TCM is pre -
+sented in Table  15. The LightGBM-XGBoost Hybrid WOA model achieves the highest 
+accuracy of 0.991, while both the LightGBM-XGBoost Hybrid WOA and Raw Window 
+XGBoost models achieve a ROC-AUC of 0.992, demonstrating strong classification 
+capability for CNC tool-condition diagnosis.
+The comparison between proposed hybrid ML framework and current CNC fault 
+diagnosis methods during 2022–2024 based on different assessment metrics. The per -
+formance comparison between the proposed hybrid ML framework and existing CNC 
+fault diagnosis methods is presented in Table  16. The proposed framework achieves an 
+accuracy of 0.991, precision of 0.989, recall of 0.986, F1-score of 0.987, and ROC-AUC 
+of 0.992, demonstrating improved classification and fault discrimination performance.
+The statistical analysis demonstrates that the proposed hybrid framework achieves 
+statistically significant accuracy improvements over LightGBM, XGBoost, and the 
+
+--- PAGE 35 ---
+Page 35 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 17 Dashboard-based visualization of tool-wear progression, wear-label thresholds, and class distribution for maintenance-oriented decision-support demonstration
+ 
+
+--- PAGE 36 ---
+Page 36 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 18 Dashboard-based visualization of hybrid LightGBM–XGBoost–WOA classification performance, class-wise ROC–AUC results, prediction distributions, and sensor-feature contributions
+ 
+
+--- PAGE 37 ---
+Page 37 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 19 Dashboard-based visualization of tool-condition degradation, alert distribution, maintenance-oriented status indicators, and predefined warning levels for decision-support demonstration
+ 
+
+--- PAGE 38 ---
+Page 38 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+Fig. 20 Dashboard-based visualization of smart-manufacturing performance indicators, including OEE, availability, quality, MTBF, throughput, feature-selection statistics, and tool-health distributions
+ 
+
+--- PAGE 39 ---
+Page 39 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+corresponding ablation configurations, as shown in Table  17. All comparisons give 
+p-values smaller than 0.05 and all 95% confidence intervals are entirely positive, which 
+means that the real observed gains in performance are statistically significant and not 
+due to random dataset-specific variation.
+Ablation study
+The ablation study evaluates the individual and combined contributions of LightGBM, 
+XGBoost, the hybrid ensemble, Boruta feature selection, and WOA optimization. 
+The results indicate that the methods LightGBM and XGBoost can be progressively 
+improved from the individual models to the hybrid one, and further improvements 
+can be made by adding Boruta and WOA models to boost classification accuracy. The 
+complementary effect of feature selection and hyper parameter optimisation is evident 
+Table 14 Comparative performance and computational efficiency of models
+Model Accuracy Precision Recall F1 ROC-AUC Inference
+Random Forest 0.881 0.876 0.87 0.873 0.936 0.64 ms
+LightGBM 0.889 0.884 0.878 0.881 0.942 0.31 ms
+XGBoost 0.897 0.892 0.887 0.889 0.949 0.47 ms
+CNN 0.901 0.897 0.892 0.894 0.952 1.86 ms
+LSTM 0.907 0.903 0.898 0.9 0.956 2.74 ms
+TCN 0.912 0.908 0.903 0.905 0.96 2.31 ms
+Transformer 0.915 0.911 0.907 0.909 0.963 3.18 ms
+Proposed LGBM-XGB-WOA 0.991 0.989 0.986 0.987 0.992 0.79 ms
+Table 15 Baseline performance comparison with other methods
+Model Accuracy Precision Recall F1 ROC_AUC
+SVM 0.639 0.655 0.639 0.639 0.870
+RF 0.835 0.842 0.835 0.836 0.959
+Extra Trees 0.798 0.814 0.798 0.801 0.959
+XGBoost 0.804 0.813 0.804 0.805 0.956
+Boruta-Selected LightGBM-XGBoost Hybrid WOA 0.991 0.989 0.986 0.987 0.992
+Raw Window LightGBM 0.978 0.978 0.978 0.978 0.989
+Raw Window XGBoost 0.990 0.990 0.990 0.990 0.992
+Raw Window LGBM-XGBoost Hybrid 0.986 0.986 0.986 0.986 0.991
+Table 16 Performance comparison of proposed framework with existing methods
+Existing Method Accuracy Precision Recall F1-Score ROC-AUC
+RF + SVM [30] 0.912 0.904 0.901 0.902 0.918
+ANN [31] 0.943 0.938 0.936 0.937 0.951
+DoubleEnsemble–LightGBM Model [32] 0.967 0.963 0.961 0.962 0.971
+Boruta-Selected LightGBM-XGBoost Hybrid WOA 0.991 0.989 0.986 0.987 0.992
+Table 17 Statistical significance of hybrid model performance improvements
+Comparison Accuracy difference 95% CI p-value
+Hybrid vs LightGBM 0.017 [0.008, 0.026] 0.018
+Hybrid vs XGBoost 0.013 [0.005, 0.022] 0.021
+Hybrid + Boruta vs Hybrid 0.004 [0.001, 0.008] 0.026
+Hybrid + WOA vs Hybrid 0.007 [0.002, 0.012] 0.011
+Final vs best baseline 0.01 [0.004, 0.017] 0.013
+
+--- PAGE 40 ---
+Page 40 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+by the highest performance of the Hybrid + Boruta + WOA model in terms of accuracy 
+(0.991), precision (0.989) and recall (0.986), as indicated in Table 18.
+Discussion
+The experimental results demonstrate that the proposed hybrid ML and sensor-based 
+framework achieve effective multi-class CNC tool-condition classification using vibra -
+tion- and current-derived features. The integration of Boruta-RF feature selection, 
+LightGBM-XGBoost hybrid learning, and WOA-based optimization provides a struc -
+tured approach for sensor-feature selection, classification, and hyperparameter tuning. 
+The results demonstrate the predictive classification capability of the framework under 
+the evaluated dataset and experimental conditions.
+The obtained findings contribute to intelligent manufacturing and predictive main -
+tenance by providing an efficient hybrid ML framework for industrial fault diagno -
+sis applications. Compared with conventional ML and DL approaches, the proposed 
+framework improves feature learning capability, reduces computational complexity, and 
+enhances monitoring performance. The major novelty of this work lies in the integration 
+of Boruta-based feature selection, hybrid LightGBM–XGBoost classification, and WOA 
+optimization for intelligent CNC TCM.
+Despite these advantages, the proposed framework has certain limitations. The model 
+was validated only using the CNC milling dataset and may require additional testing on 
+different industrial machining environments for better generalization. Furthermore, the 
+threshold-based tool wear labeling process is manually defined, which may slightly affect 
+class boundary precision. Deployment performance may also vary depending on sensor 
+quality, machining noise, and hardware computational capability. The current evalua -
+tion is based on a preprocessed CNC milling dataset containing vibration- and current-
+derived features and therefore primarily demonstrates offline classification performance. 
+It remains to be seen whether it can be practically demonstrated in real use in industry; 
+experiments with industrial real-time sensor streams or real industrial CNC environ -
+ments are required to test the response, robustness and generalizability of the computa -
+tion in industrial applications.
+Conclusion & future works
+This work showed the proposal of the hybrid ML and sensor-based approach to real -
+ize monitoring for the CNC cutting tool condition by analyzing vibration and current 
+sensor data collected from the CNC milling dataset. It combined the processes of data 
+preprocessing, feature selection by Boruta- RF, hybrid classification using LightGBM-
+XGBoost and hyperparameter optimization using WOA. The empirical study exhib -
+ited the proposed approach obtain excellent classification results, reflecting excellent 
+Table 18 Ablation study results for component performance contribution
+Configuration Accuracy Precision Recall
+LightGBM 0.974 0.972 0.97
+XGBoost 0.978 0.976 0.974
+Hybrid 0.981 0.979 0.978
+Hybrid + Boruta 0.985 0.983 0.981
+Hybrid + WOA 0.988 0.986 0.984
+Hybrid + Boruta + WOA 0.991 0.989 0.986
+
+--- PAGE 41 ---
+Page 41 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+tool wear fault discrimination and good prediction capability under various machining 
+condition.
+Future work could concentrate on verifying the developed framework through a vari -
+ety of industrial machining data sets obtained under different operating environments 
+to increase generality. Sophisticated sensor fusion approaches and deep reinforcement 
+learning methods might also be implemented to further develop the performance of the 
+adaptive fault diagnosis and predictive maintenance. Additionally, implementation using 
+edge computing and IIoT based monitoring platform may be conducted to provide the 
+solutions to massive smart manufacturing applications.
+Acknowledgements
+The authors would like to thank Hunan Railway Professional Technical College for providing the facilities and support 
+necessary to complete this research. The authors also appreciate the valuable suggestions and comments provided by 
+colleagues during the preparation of this manuscript.
+Authors’ contributions
+Rundong Shen: Conceptualization, Methodology, Software Development, Data Analysis, Writing – Original Draft 
+Preparation. Mei Liu: Supervision, Validation, Investigation, writing – Review and Editing, Correspondence. Jinyan Shi: 
+Data Collection, Experimental Investigation, Visualization, Resources, Manuscript Review. All authors have read and 
+approved the final version of the manuscript.
+Funding
+This work was supported by the Young Backbone Teachers Funding Project of Hunan Province (2023); Scientific Research 
+and Innovation Team Construction Project of Hunan Railway Professional Technology College (No. KYTD202407).
+Data availability
+No datasets were generated or analysed during the current study.
+Declarations
+Ethics approval and consent to participate
+This study did not involve human participants, animals, or any procedures requiring ethical committee approval.
+Not applicable.
+Consent for publication
+All authors have reviewed the manuscript and consent to its publication.
+Competing interests
+The authors declare no competing interest
+Received: 9 June 2026 / Accepted: 29 August 2026
+References
+1. Selvaraj V, Xu Z, Min S (2023) Intelligent operation monitoring of an ultra-precision CNC machine tool using energy data. 
+Int J Precis Eng Manuf Green Tech. 10(1):59–69. https://doi.org/10.1007/s40684-022-00449-5
+2. Frankó A, Hollósi G, Ficzere D, Varga P (2022) Applied machine learning for IIoT and smart production—methods to 
+improve production quality, safety and sustainability. Sensors 22(23):9148. https://doi.org/10.3390/s22239148
+3. Falah A, Andó M (2025) Novel and cost-effective CNC tool condition monitoring through image processing techniques. 
+Discov Appl Sci 7(1):69. https://doi.org/10.1007/s42452-024-06200-w
+4. Hamza MF (2026) Cloud, edge, and digital twin architectures for condition monitoring of computer numerical control 
+machine tools: a systematic review. Information 17(2). https://doi.org/10.3390/info17020153
+5. He W, Zhang L, Hu Y, Zhou Z, Qiao Y, Yu D (2024) A hybrid-model-based CNC machining trajectory error prediction and 
+compensation method. Electronics 13(6). https://doi.org/10.3390/electronics13061143
+6. Tao X, Zhao Y, Chen Y (2025) Vibration monitoring and health status recognition technology of machine tool electric 
+spindle. J Eng Appl Sci. 72(1):102. https://doi.org/10.1186/s44147-025-00672-2
+7. Omole S, Dogan H, Lunt AJG, Kirk S, Shokrani A (2024) Using machine learning for cutting tool condition monitoring and 
+prediction during machining of tungsten. Int J Comput Integr Manuf 37(6):747–771.  h t t p s  : / / d o i  . o r g /  1 0 . 1  0 8 0 / 0 9 5 1 1 9 2 X . 2 0 
+2 3 . 2 2 5 7 6 4 8       
+8. Borré A, Seman LO, Camponogara E, Stefenon SF, Mariani VC, dos S. Coelho L (2023) Machine fault detection using a 
+hybrid CNN-LSTM attention-based model. Sensors 23(9). https://doi.org/10.3390/s23094512
+9. Apostolou G et al (2024) Novel framework for quality control in vibration monitoring of CNC machining. Sensors 24(1). 
+https://doi.org/10.3390/s24010307
+10. Yang Z et al (2024) Intelligent sensing of thermal error of CNC machine tool spindle based on multi-source information 
+fusion. Sensors 24(11). https://doi.org/10.3390/s24113614
+11. Cao Z, Chen L, Li C, Zhu L, Deng Z (2026) Tool-Health Digital Twin for CNC Predictive Maintenance via Innovation-Adaptive 
+Sensor Fusion and Uncertainty-Aware Prognostics. Machines 14(3). https://doi.org/10.3390/machines14030335
+
+--- PAGE 42 ---
+Page 42 of 42
+Shen et al. Journal of Engineering and Applied Science           (2026) 73:370 
+12. Przybyś-Małaczek A et al (2024) Comparative study of conventional machine learning versus deep learning-based 
+approaches for tool condition assessments in milling processes. Appl Sci 14(13). https://doi.org/10.3390/app14135913
+13. Bharatheedasan K, Maity T, Kumaraswamidhas LA, Durairaj M (2025) Enhanced fault diagnosis and remaining use-
+ful life prediction of rolling bearings using a hybrid multilayer perceptron and LSTM network model. Alexandria Eng J 
+115:355–369. https://doi.org/10.1016/j.aej.2024.12.007
+14. Siddique MF, Zaman W, Umar M, Kim JY, Kim JM (2025) A hybrid deep learning framework for fault diagnosis in milling 
+machines. Sensors 25(18). https://doi.org/10.3390/s25185866
+15. Wu Y, Chen B (2026) Real time diagnosis and prediction of tool wear in mechanical machining based on deep learning. 
+Diagnostyka 27(1):1–19. https://doi.org/10.29354/diag/219836
+16. Ströbel R et al (2025) Hybrid Machine Learning for CNC Process Monitoring. IEEE Access 13:91875–91888.  h t t p s : / / d o i . o r g / 1 
+0 . 1 1 0 9 / A C C E S S . 2 0 2 5 . 3 5 7 3 4 0 0       
+17. Hassan M, Sadek A, Attia H (2023) A Real-Time Deep Machine Learning Approach for Sudden Tool Failure Prediction and 
+Prevention in Machining Processes. Sensors 23(8). https://doi.org/10.3390/s23083894
+18. Failing JM, Abellán-Nebot JV, Nácher SB, Castellano PR, Subirón FR (2023) A Tool Condition Monitoring System Based on 
+Low-Cost Sensors and an IoT Platform for Rapid Deployment. Processes 11(3). https://doi.org/10.3390/pr11030668
+19. Khan A et al (2026) Smart Predictive Maintenance: A TCN-Based System for Early Fault Detection in Industrial Machinery. 
+Machines 14(2). https://doi.org/10.3390/machines14020164
+20. Przybyś-Małaczek A, Antoniuk I, Szymanowski K, Kruk M, Kurek J (2023) Application of machine learning algorithms for 
+tool condition monitoring in milling chipboard process. Sensors 23(13). https://doi.org/10.3390/s23135850
+21. Pimenov DYu, da Silva LRR, Ercetin A, Der O, Mikolajczyk T, Giasin K (2024) State-of-the-art review of applications of image 
+processing techniques for tool condition monitoring on conventional machining processes. Int J Adv Manuf Technol 
+130(1):57–85. https://doi.org/10.1007/s00170-023-12679-1
+22. Siddique MF, Umar M, Ahmad W, Kim JM (2025) Advanced fault diagnosis in milling cutting tools using vision transformers 
+with semi-supervised learning and uncertainty quantification. Sci Rep 15(1):42460.  h t t p s : / / d o i . o r g / 1 0 . 1 0 3 8 / s 4 1 5 9 8 - 0 2 5 - 2 6 
+5 5 0 - 8       
+23. Ali AR, Kamal H (2025) Time-to-fault prediction framework for automated manufacturing in humanoid robotics using 
+deep learning. Technologies 13(2). https://doi.org/10.3390/technologies13020042
+24. Khetre S, Bongale A, Kumar S (2025) CBN cutting tool’s surface roughness and tool wear prediction using JOA-optimized 
+CNN-LSTM. Sci Rep 15(1):45608. https://doi.org/10.1038/s41598-025-29658-z
+25. Saranya M, Archana N, Udhayakumar S (2026) Experimental Evaluation of Multi-Sensor AI-Based Fault Diagnosis for Induc-
+tion Motors in Industrial Applications. ITEGAM-JETIA 12(58):487–497. https://doi.org/10.5935/jetia.v12i58.3148
+26. Lara de Leon MA, Kolarik J, Byrtus R, Koziorek J, Zmij P , Martinek R (2024) Tool Condition Monitoring Methods Applicable in 
+the Metalworking Process. Arch Computat Methods Eng 31(1):221–242. https://doi.org/10.1007/s11831-023-09979-w
+27. Kasiviswanathan S, Gnanasekaran S (2026) A transfer learning approach based tool wear detection in the turning process 
+using vibration signals. Front Mech Eng 11. https://doi.org/10.3389/fmech.2025.1748014
+28. Bilgin G (2026) Performance analysis of advanced feature extraction methods for manufacturing defect detection via 
+vibration sensors in CNC milling machines. Sensors 26(7). https://doi.org/10.3390/s26072195
+29. “CNC Milling Process Dataset. [Online]. Available: https:   //w ww.kag gle .com/dat asets/grzeg orzp iec uch/cnc-milling. 
+Accessed: May 21, 2026
+30. Yang J, Duan J, Li T, Hu C, Liang J, Shi T (2022) Tool wear monitoring in milling based on fine-grained image classification 
+of machined surface images. Sensors 22(21). https://doi.org/10.3390/s22218416
+31. Li Z, Zhong W, Shi Y, Yu M, Zhao J, Wang G (2022) Unsupervised tool wear monitoring in the corner milling of a titanium 
+alloy based on a cutting condition-independent method. Machines 10(8). https://doi.org/10.3390/machines10080616
+32. Li Y, Wang Y, Lu L, Chen L (2024) A fault diagnosis method for key components of the CNC machine feed system based on 
+the DoubleEnsemble–LightGBM model. Machines 12. https://doi.org/10.3390/machines12050305
+Publisher’s Note
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+

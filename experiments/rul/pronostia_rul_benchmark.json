@@ -1,0 +1,314 @@
+{
+  "dataset": "PRONOSTIA",
+  "target": "rul_hours",
+  "target_unit": "hours",
+  "target_type": "RUL_HOURS",
+  "train_samples": 30136,
+  "val_samples": 19056,
+  "test_samples": 50364,
+  "train_bearings": [
+    "Bearing1_1",
+    "Bearing1_2",
+    "Bearing2_1",
+    "Bearing2_2",
+    "Bearing3_1",
+    "Bearing3_2"
+  ],
+  "val_bearings": [
+    "Bearing1_3",
+    "Bearing2_3",
+    "Bearing3_3"
+  ],
+  "test_bearings": [
+    "Bearing1_4",
+    "Bearing1_5",
+    "Bearing1_6",
+    "Bearing1_7",
+    "Bearing2_4",
+    "Bearing2_5",
+    "Bearing2_6",
+    "Bearing2_7"
+  ],
+  "models": {
+    "Random_Forest": {
+      "validation_metrics": {
+        "mae": 1.7653,
+        "rmse": 2.2489,
+        "r2": -0.4901,
+        "median_ae": 1.5265,
+        "max_error": 6.1606,
+        "mape_percent": 156.28
+      },
+      "test_metrics": {
+        "mae": 2.1296,
+        "rmse": 2.5573,
+        "r2": -0.7803,
+        "median_ae": 1.8375,
+        "max_error": 7.2656,
+        "mape_percent": 266.15
+      },
+      "cross_bearing_stability": {
+        "mean_mae": 2.1472,
+        "std_mae": 0.7968,
+        "mean_rmse": 2.4436,
+        "std_rmse": 0.8827
+      },
+      "per_bearing_metrics": {
+        "Bearing1_4": {
+          "mae": 1.0176,
+          "rmse": 1.171,
+          "r2": -0.0459,
+          "median_ae": 0.9792,
+          "max_error": 3.6466,
+          "mape_percent": 60.5
+        },
+        "Bearing1_5": {
+          "mae": 3.0159,
+          "rmse": 3.4449,
+          "r2": -2.0424,
+          "median_ae": 2.8982,
+          "max_error": 6.3521,
+          "mape_percent": 251.46
+        },
+        "Bearing1_6": {
+          "mae": 1.791,
+          "rmse": 2.1668,
+          "r2": -0.2184,
+          "median_ae": 1.5032,
+          "max_error": 6.2202,
+          "mape_percent": 143.19
+        },
+        "Bearing1_7": {
+          "mae": 1.5793,
+          "rmse": 1.7532,
+          "r2": 0.0633,
+          "median_ae": 1.6427,
+          "max_error": 4.3809,
+          "mape_percent": 82.99
+        },
+        "Bearing2_4": {
+          "mae": 1.4916,
+          "rmse": 1.6687,
+          "r2": -6.6783,
+          "median_ae": 1.4541,
+          "max_error": 3.8336,
+          "mape_percent": 481.72
+        },
+        "Bearing2_5": {
+          "mae": 2.8933,
+          "rmse": 3.1843,
+          "r2": -1.9527,
+          "median_ae": 3.2279,
+          "max_error": 5.976,
+          "mape_percent": 345.05
+        },
+        "Bearing2_6": {
+          "mae": 1.9827,
+          "rmse": 2.3389,
+          "r2": -16.313,
+          "median_ae": 2.2452,
+          "max_error": 6.1471,
+          "mape_percent": 610.96
+        },
+        "Bearing2_7": {
+          "mae": 3.4063,
+          "rmse": 3.8211,
+          "r2": -428.2597,
+          "median_ae": 2.9362,
+          "max_error": 7.2656,
+          "mape_percent": 2269.59
+        }
+      },
+      "training_time_seconds": 10.0061,
+      "inference_latency_ms": 0.0005,
+      "artifact_path": "ml/models/pronostia_random_forest_rul_v1.pkl"
+    },
+    "XGBoost": {
+      "validation_metrics": {
+        "mae": 1.5713,
+        "rmse": 1.9337,
+        "r2": -0.1016,
+        "median_ae": 1.3749,
+        "max_error": 5.1767,
+        "mape_percent": 168.19
+      },
+      "test_metrics": {
+        "mae": 1.5616,
+        "rmse": 1.9293,
+        "r2": -0.0133,
+        "median_ae": 1.3594,
+        "max_error": 5.9588,
+        "mape_percent": 222.58
+      },
+      "cross_bearing_stability": {
+        "mean_mae": 1.677,
+        "std_mae": 0.6665,
+        "mean_rmse": 1.9263,
+        "std_rmse": 0.6783
+      },
+      "per_bearing_metrics": {
+        "Bearing1_4": {
+          "mae": 0.8171,
+          "rmse": 0.9744,
+          "r2": 0.2758,
+          "median_ae": 0.7651,
+          "max_error": 3.6571,
+          "mape_percent": 48.2
+        },
+        "Bearing1_5": {
+          "mae": 1.6998,
+          "rmse": 2.1456,
+          "r2": -0.1802,
+          "median_ae": 1.333,
+          "max_error": 5.5675,
+          "mape_percent": 182.05
+        },
+        "Bearing1_6": {
+          "mae": 1.4652,
+          "rmse": 1.7625,
+          "r2": 0.1939,
+          "median_ae": 1.3448,
+          "max_error": 5.0895,
+          "mape_percent": 119.97
+        },
+        "Bearing1_7": {
+          "mae": 0.9771,
+          "rmse": 1.2035,
+          "r2": 0.5586,
+          "median_ae": 0.8739,
+          "max_error": 4.4065,
+          "mape_percent": 69.62
+        },
+        "Bearing2_4": {
+          "mae": 1.3934,
+          "rmse": 1.592,
+          "r2": -5.9889,
+          "median_ae": 1.3893,
+          "max_error": 3.3915,
+          "mape_percent": 453.48
+        },
+        "Bearing2_5": {
+          "mae": 2.4279,
+          "rmse": 2.6775,
+          "r2": -1.0876,
+          "median_ae": 2.6894,
+          "max_error": 5.3869,
+          "mape_percent": 291.47
+        },
+        "Bearing2_6": {
+          "mae": 1.6797,
+          "rmse": 1.9036,
+          "r2": -10.4681,
+          "median_ae": 1.8932,
+          "max_error": 4.2184,
+          "mape_percent": 495.84
+        },
+        "Bearing2_7": {
+          "mae": 2.9557,
+          "rmse": 3.1512,
+          "r2": -290.9417,
+          "median_ae": 2.8452,
+          "max_error": 5.9588,
+          "mape_percent": 2062.97
+        }
+      },
+      "training_time_seconds": 0.3864,
+      "inference_latency_ms": 0.0003,
+      "artifact_path": "ml/models/pronostia_xgboost_rul_v1.pkl"
+    },
+    "LightGBM": {
+      "validation_metrics": {
+        "mae": 1.4852,
+        "rmse": 1.8626,
+        "r2": -0.0222,
+        "median_ae": 1.3049,
+        "max_error": 5.0246,
+        "mape_percent": 139.57
+      },
+      "test_metrics": {
+        "mae": 1.477,
+        "rmse": 1.8428,
+        "r2": 0.0755,
+        "median_ae": 1.264,
+        "max_error": 5.855,
+        "mape_percent": 205.76
+      },
+      "cross_bearing_stability": {
+        "mean_mae": 1.5839,
+        "std_mae": 0.6594,
+        "mean_rmse": 1.8327,
+        "std_rmse": 0.6691
+      },
+      "per_bearing_metrics": {
+        "Bearing1_4": {
+          "mae": 0.8326,
+          "rmse": 1.0184,
+          "r2": 0.209,
+          "median_ae": 0.7474,
+          "max_error": 3.6387,
+          "mape_percent": 46.77
+        },
+        "Bearing1_5": {
+          "mae": 1.5319,
+          "rmse": 1.925,
+          "r2": 0.05,
+          "median_ae": 1.1886,
+          "max_error": 5.5551,
+          "mape_percent": 159.32
+        },
+        "Bearing1_6": {
+          "mae": 1.5047,
+          "rmse": 1.8369,
+          "r2": 0.1244,
+          "median_ae": 1.3503,
+          "max_error": 4.8911,
+          "mape_percent": 117.38
+        },
+        "Bearing1_7": {
+          "mae": 0.8875,
+          "rmse": 1.1093,
+          "r2": 0.625,
+          "median_ae": 0.7566,
+          "max_error": 4.3727,
+          "mape_percent": 72.13
+        },
+        "Bearing2_4": {
+          "mae": 1.3071,
+          "rmse": 1.4833,
+          "r2": -5.0666,
+          "median_ae": 1.3435,
+          "max_error": 3.1234,
+          "mape_percent": 421.97
+        },
+        "Bearing2_5": {
+          "mae": 2.3035,
+          "rmse": 2.5864,
+          "r2": -0.9479,
+          "median_ae": 2.4641,
+          "max_error": 5.4389,
+          "mape_percent": 254.92
+        },
+        "Bearing2_6": {
+          "mae": 1.3837,
+          "rmse": 1.59,
+          "r2": -7.0007,
+          "median_ae": 1.4465,
+          "max_error": 3.6513,
+          "mape_percent": 431.64
+        },
+        "Bearing2_7": {
+          "mae": 2.9201,
+          "rmse": 3.1125,
+          "r2": -283.8169,
+          "median_ae": 2.7854,
+          "max_error": 5.855,
+          "mape_percent": 2063.54
+        }
+      },
+      "training_time_seconds": 0.5865,
+      "inference_latency_ms": 0.0008,
+      "artifact_path": "ml/models/pronostia_lightgbm_rul_v1.pkl"
+    }
+  },
+  "best_model": "LightGBM"
+}

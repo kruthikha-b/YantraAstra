@@ -1,0 +1,110 @@
+{
+  "KNN": {
+    "accuracy": 0.9733,
+    "precision": 0.7391,
+    "recall": 0.3333,
+    "f1_score": 0.4595,
+    "roc_auc": 0.7956,
+    "pr_auc": 0.4678,
+    "brier_score": 0.0236,
+    "ece": 0.0202,
+    "confusion_matrix": {
+      "tn": 1443,
+      "fp": 6,
+      "fn": 34,
+      "tp": 17
+    },
+    "train_time_sec": 0.0022,
+    "inference_time_ms_per_sample": 0.0144
+  },
+  "SVM": {
+    "accuracy": 0.976,
+    "precision": 0.8,
+    "recall": 0.3922,
+    "f1_score": 0.5263,
+    "roc_auc": 0.972,
+    "pr_auc": 0.6476,
+    "brier_score": 0.0191,
+    "ece": 0.007,
+    "confusion_matrix": {
+      "tn": 1444,
+      "fp": 5,
+      "fn": 31,
+      "tp": 20
+    },
+    "train_time_sec": 0.8069,
+    "inference_time_ms_per_sample": 0.031
+  },
+  "Decision_Tree": {
+    "accuracy": 0.936,
+    "precision": 0.3256,
+    "recall": 0.8235,
+    "f1_score": 0.4667,
+    "roc_auc": 0.8484,
+    "pr_auc": 0.5479,
+    "brier_score": 0.0525,
+    "ece": 0.0677,
+    "confusion_matrix": {
+      "tn": 1362,
+      "fp": 87,
+      "fn": 9,
+      "tp": 42
+    },
+    "train_time_sec": 0.0087,
+    "inference_time_ms_per_sample": 0.0001
+  },
+  "Random_Forest": {
+    "accuracy": 0.97,
+    "precision": 0.5625,
+    "recall": 0.5294,
+    "f1_score": 0.5455,
+    "roc_auc": 0.9575,
+    "pr_auc": 0.6491,
+    "brier_score": 0.0215,
+    "ece": 0.0302,
+    "confusion_matrix": {
+      "tn": 1428,
+      "fp": 21,
+      "fn": 24,
+      "tp": 27
+    },
+    "train_time_sec": 0.1695,
+    "inference_time_ms_per_sample": 0.0177
+  },
+  "XGBoost": {
+    "accuracy": 0.9707,
+    "precision": 0.5467,
+    "recall": 0.8039,
+    "f1_score": 0.6508,
+    "roc_auc": 0.9715,
+    "pr_auc": 0.7788,
+    "brier_score": 0.0206,
+    "ece": 0.0288,
+    "confusion_matrix": {
+      "tn": 1415,
+      "fp": 34,
+      "fn": 10,
+      "tp": 41
+    },
+    "train_time_sec": 0.2024,
+    "inference_time_ms_per_sample": 0.0012
+  },
+  "LightGBM": {
+    "accuracy": 0.9727,
+    "precision": 0.5714,
+    "recall": 0.7843,
+    "f1_score": 0.6612,
+    "roc_auc": 0.9688,
+    "pr_auc": 0.7945,
+    "brier_score": 0.0206,
+    "ece": 0.0292,
+    "confusion_matrix": {
+      "tn": 1419,
+      "fp": 30,
+      "fn": 11,
+      "tp": 40
+    },
+    "train_time_sec": 0.5245,
+    "inference_time_ms_per_sample": 0.0038
+  }
+}

@@ -1,0 +1,14 @@
+flask>=2.2.5
+flask-sqlalchemy>=3.1.1
+flask-migrate>=4.1.0
+flask-cors>=4.0.0
+pyjwt>=2.8.0
+werkzeug>=3.0.0
+sqlalchemy>=2.0.16
+numpy>=1.22.0
+pandas>=1.4.0
+scikit-learn>=1.0.0
+lightgbm>=3.3.0
+xgboost>=1.6.0
+shap>=0.42.0
+pytest>=7.0.0

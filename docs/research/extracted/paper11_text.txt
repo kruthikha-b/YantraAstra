@@ -1,0 +1,1446 @@
+--- PAGE 1 ---
+Open Access
+© The Author(s) 2025. Open Access  This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 
+International License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long 
+as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if you 
+modified the licensed material. You do not have permission under this licence to share adapted material derived from this article or parts of 
+it. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise 
+in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted 
+by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy 
+of this licence, visit http:// creat iveco mmons. org/ licen ses/ by- nc- nd/4. 0/.
+RESEARCH
+Pujatti et al. Journal of Big Data           (2025) 12:82  
+https://doi.org/10.1186/s40537-025-01123-8
+Journal of Big Data
+Mopidip: a modular real-time pipeline 
+for machinery diagnosis and prognosis based 
+on deep learning algorithms
+Mattia Pujatti1*†, Davide Calzà1*†, Andrea Gobbi1, Piergiorgio Svaizer1 and Marco Cristoforetti1 
+Abstract 
+Condition monitoring is a crucial process for ensuring industrial assets’ reliability 
+and operational efficiency. In the age of the digital industry, Artificial Intelligence (AI)-
+based data-driven condition monitoring is proving extremely effective in detecting 
+potential issues before they escalate into major problems, thereby reducing downtime, 
+minimizing maintenance costs, and extending the lifespan of the equipment. The avail-
+ability of tools that can enable the operationalization of these data-driven solutions 
+is, therefore, critical. In this direction, this work proposes a comprehensive, modular, 
+and scalable pipeline covering all the steps from the data acquisition to the AI model 
+training and inference phases. The tool integrates the data acquisition and processing 
+steps with a configurable feature extraction phase. Moreover, the system also inte-
+grates deep learning algorithms for diagnosis and prognosis, including a domain 
+adaptation stage to permit transfer learning and increase generalizability. In addition, 
+it features a communication system which allows for an online data stream to enable 
+real-time monitoring and maintenance. The overall infrastructure was deployed 
+in actual industrial settings and tested in a real-time experiment, demonstrating 
+the proposed approach’s validity.
+Keywords: Data pipeline, Predictive maintenance, Condition monitoring, Domain 
+adaptation, Fault diagnosis, Remaining useful life estimation
+Introduction
+In the contemporary industrial landscape, predictive maintenance (PM) has become a 
+pivotal strategy for companies seeking to reduce operational expenditures and prevent -
+ing unexpected system failures. Conventional PM methodologies, frequently based on 
+manual inspections and fixed thresholding, are progressively showing their limitations, 
+often incapable to accomodate the system variability. Although these techniques have 
+seen widespread adoption, their efficacy is challenged by the growing complexity and 
+volume of industrial data, motivating the research for more sophisticated solutions.
+In recent years, the development of artificial intelligence (AI)-driven methods has 
+revolutionized condition monitoring (CM). Data-driven techniques, particularly deep 
+learning, offer a promising alternative by automating fault detection and prediction 
+†Mattia Pujatti and Davide Calzà 
+have contributed equally to this 
+work.
+*Correspondence:   
+mpujatti@fbk.eu; calza@fbk.eu
+1 Fondazione Bruno Kessler, 
+Via Sommarive 18, Povo, 
+38123 Trento, Italy
+
+--- PAGE 2 ---
+Page 2 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+without requiring prior expert knowledge. However, deploying such models in real-
+world industrial environments remains challenging due to the heterogeneity of machin -
+ery, limited computational resources, and the need for real-time decision-making.
+This study proposes MoPiDiP (MOdular real-time PIpeline for machinery DIagnosis 
+and Prediction), a scalable, adaptable, and low-memory framework designed to inte -
+grate predictive maintenance models into industrial workflows. Unlike existing solu -
+tions, MoPiDiP balances configurability with automation, empowering domain experts 
+to customize the pipeline while ensuring its compatibility across different setups. A key 
+advantage of this framework lies in its capacity to process heterogeneous data streams in 
+real-time, facilitating the seamless deployment of deep learning models across diverse 
+industrial settings.
+A major motivation behind this study is the gap between academic research and 
+industrial application. Many AI-based solutions for predictive maintenance are either 
+fully automated (yet inflexible with limited cross-machine generalizability) or highly 
+configurable (but demanding significant domain expertise to fine-tune). MoPiDiP 
+addresses these challenges by offering a modular architecture that can be adapted to dif -
+ferent hardware setups while maintaining high diagnostic accuracy and computational 
+efficiency. Furthermore, the incorporation of domain adaptation techniques enable the 
+information transfer of the models across different machines, thereby enhacing scalabil -
+ity and usability.
+This research is industry-driven and developed in collaboration with an Italian gearbox 
+manufacturer. The proposed solution has been validated through extensive real-world 
+experiments, demonstrating its robustness in practical settings. By integrating real-time 
+monitoring, deep learning-based diagnosis, and predictive modeling into a single frame -
+work, MoPiDiP represents a step forward in bringing AI-based predictive maintenance 
+into industrial practice.
+This paper is structured as follows. First, in Sect.  “Related works” , we review some 
+state-of-the-art analyses and present related works of similarly designed data pipelines 
+in the industrial field. Then, in Sect. “Pipeline organization ” , we extensively analyze the 
+structure proposed by accurately describing the distinct modules, including its real-time 
+processing workflow, which is deepened in Sect. “ Online processing” . Subsequently, the 
+pipeline is validated on a real-world case study in Sect. “ Gearboxes case study ” . Finally, 
+possible future updates are suggested in Sect. “Future works” , and conclusions are drawn 
+in Sect. “Conclusions”.
+Related works
+Traditional predictive maintenance relied heavily on threshold-based monitoring, 
+requiring expert-defined limits for sensor readings [1, 2]. While straightforward, these 
+approaches were often prone to false alarms and lacked adaptability to varying operat -
+ing conditions. In response, data-driven techniques, many of which based on machine 
+learning (ML) and deep learning (DL), have gained traction, also pushed by the minimal 
+need for physical knowledge on the engineering system [3]. However, this premise rests 
+on the assumption that machine and deep learning algorithms can readily substitute 
+domain expertise, a proposition that is often non-trivial.
+
+--- PAGE 3 ---
+Page 3 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+While often considered secondary to model development, research within data pipe -
+lines is critical for successful production deployment [4, 5]. Existing studies primarily 
+focuses on common challenges across various setups and explores optimal solutions. 
+This paper extends such analysis leveraging a detailed case study to apply broadly gen -
+eralizable methods, ensuring adaptability across various contexts. Numerous solutions 
+have been proposed to automate predictive maintenance workflows, including data pro -
+cessing and hyperparameter tuning. However, most were developed with a specific focus 
+on scenarios where machine learning expertise is limited, restricting their applicability 
+in more complex industrial settings.
+An illustrative example is provided by the TPOT project (Tree-based Pipeline Optimi-
+zation Tool) [6] and its subsequent updates [7, 8]. TPOT is presented as a tool for auto -
+mating signal processing and machine learning tasks, designed to be fully automated 
+and accessible to non-experts in the field. It leverages genetic programming and Pareto 
+optimization to maximize classification scores on a reference dataset.
+In the AUTORUL [3] project, automatic feature extraction and model selection are 
+integrated with fine-tuned standard regression methods to adapt the pipeline for prog -
+nostic tasks. However, this approach appears overly simplistic and too limited when 
+applied to complex predictive maintenance problems.
+Neuroimage analysis, with pipelines like FastSurfer [9], appears to share a common 
+approach with predictive maintenance. Neuroimaging, as PM, faces the problem of deal-
+ing with large datasets and, therefore, follows similar workflows.
+In PipeDream-2BW [10], the primary objective is to enhance parallelization and accel-
+eration, providing a dependable solution to the configurations in which large models are 
+executed in low-memory setups. This is achieved by meticulously distributing the opera-
+tions across the available devices.
+However, all the tools listed are either highly specialized or too rigid for diverse indus -
+trial applications. The approach proposed within this paper builds on these foundations 
+but introduces greater flexibility, enabling seamless integration with different machine 
+setups, while maintaining efficiency. Also, it incorporates domain adaptation into pre -
+dictive maintenance, guaranteeing additional robustness to the algorithms by reducing 
+dependence on large labeled datasets.
+Hardware constraints pose a significant challenge, as real-time data streaming can be 
+costly when multiple high-end devices are involved. Since monitored components are 
+designed to operate reliably for years, a well grounded framework implements models 
+optimized for minimal hardware requirements, balancing performance with time/mem -
+ory efficiency and cost sustainability.
+To address real-world predictive maintenance needs, we introduce MoPiDiP (MOdu -
+lar real-time PIpeline for machinery DIagnosis and Prediction), a scalable and custom -
+izable tool designed for semi-supervised use by professionals in both R&D who seek 
+solutions for R&D and production tasks.
+Pipeline organization
+The processing workflow proposed in this paper is organized in a data pipeline com -
+posed of several independent blocks. Each block is designed to implement func -
+tions and utilities covering the most common data processing steps, which can be 
+
+--- PAGE 4 ---
+Page 4 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+personalized and recombined according to needs. The aim is to provide a solution 
+that seamlessly integrates with different machine setups and allows a degree of cus -
+tomization to accommodate data-driven models and processing requirements. Given 
+the variability of sensor installations, the different data formats they produce and all 
+the possible end usages of the devices, the robustness of the structure is a priority, 
+also to account for common disruptions like signal downtimes and human interven -
+tions. The modular structure, with independent, customizable, and recombinable 
+blocks, provides sufficient flexibility to adapt to different machine configurations. The 
+setup has been explicitly evaluated for industrial gearbox diagnosis and prognosis, 
+and it is primarily intended to handle condition monitoring tasks, both online and 
+offline.
+The general planned workflow of the data management part is summarized in Fig.  1.
+The initial section of the pipeline (Sect. “Data ETL ”) encompasses all the building 
+blocks designed for data management and preparation. It directly communicates with 
+the sensors to supervise the acquisition and loading of raw data. It implements the 
+most common signal processing techniques to extract and prepare relevant features 
+that will be employed by the models. The final step of this section entails preparing 
+the data for the domain adaptation phase, whereby the samples are split and normal -
+ized into the assigned domains.
+Following this preprocessing stage, the subsequent module supports the extraction 
+of supplementary anomaly detection indices (Sect. “High-level feature extraction ”). It 
+employs both well-established machine learning tools and autoencoder-like models, 
+which facilitate the extraction of features that are more domain-independent.
+The final blocks of the structure (Sects. “Domain adaptation ”,  “Fault diagnosis”,  “RUL 
+estimation”) are dedicated to the design and implementation of two general deep-
+learning models that can address prognostics and diagnostics tasks. Due to the vari -
+ability of the problem, novel domain adaptation techniques are adopted to enhance 
+the ability to generalize to unforeseen situations and machines, frequent problems in 
+real-world scenarios.
+The pipeline’s modular design allows users to safely incorporate new custom steps 
+into the infrastructure without modifying existing blocks. This feature enables, for 
+instance, the transition to an online mode via a simple plugin. This plugin communi -
+cates with the sensor data stream to save intermediate files that are compatible with 
+Fig. 1 Pipeline workflow (data management)
+
+--- PAGE 5 ---
+Page 5 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+the format required by the first block, thus permitting the standard workflow through 
+the rest of the pipeline.
+The following Sections will examine each module in detail, elucidating its functionality 
+and its role within the infrastructure. Additionally, delving into the technical aspects, the 
+resilience of each block with respect to common disruptions in real machine environ -
+ments will be demonstrated.
+Data ETL
+The first part of the infrastructure covers the fundamental data ETL (Extract, Transform, 
+and Load) operations. Skipping the transmission of data by the sensors, which will be 
+explored in the “online section” (Sect.  4), three fundamental blocks can be identified 
+within this first preprocessing stage: 
+1. Signal Extraction
+2. Features Extraction
+3. Domain Splitting
+The high level of modularity of this infrastructure allows for the isolation and utiliza -
+tion of each pipeline component separately. Indeed, the project was realized with the 
+objective that different users should be able to reassemble the blocks according to their 
+specific needs and the machine setup. The only requirement is rigorous control of the 
+input and output data formats throughout the flow, as incompatibilities may result in 
+the generation of undesirable errors and behaviors. Moreover, as a stable solution for an 
+industrial setup, the pipeline is designed to operate with a fair number of heterogeneous 
+experiments even simultaneously. For this reason, folders, file names, tags, and version -
+ing are required to follow a strict hierarchical structure with a clearly defined internal 
+nomenclature. This enables the user to run multiple evaluations.
+Signal extraction
+The monitoring of industrial systems is often characterized by the presence of many sen-
+sors that collect and dispatch variables of diverse types and meanings, each with its own 
+acquisition rate. Collecting all this information, HDF5 is among the most effective data 
+formats since it allows storing large amounts of heterogeneous data in a hierarchical 
+structure [11]. Although the memory access is not optimal, this format ensures high flex-
+ibility, particularly for real-time acquisition and mapping. Finally, it permits the dynamic 
+introduction of new channels without necessarily affecting existing stable operations.
+The expected internal key structure of the HDF5 files is “sensor” → “channel” → 
+“RAW/PreProcess” → “Timestamp” . This approach ensures the potential for transmit -
+ting diverse signals from the same sensors and accounts for the possibility of preliminary 
+operations performed directly by the devices. Metadata pertaining, for example, to the 
+acquisition time, working conditions, and sample rate can be embedded directly within 
+the structure as independent channels.
+Since data transmission is not always continuous, dividing the signal into multiple “ses-
+sions” is advisable. These are defined as data periods containing multiple time windows 
+of arbitrary length, called “acquisitions” . The length of both sessions and acquisitions may 
+
+--- PAGE 6 ---
+Page 6 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+vary according to the characteristics and operational routines of the observed machine. 
+This solution is initially developed to address the occasional downtimes of the devices 
+involved, minimizing the consequent loss of data chunks. Additionally, it permits miti -
+gating storage costs for large data collection periods at high frequencies.
+The extraction of meaningful information from the HDF5 files is achieved by looping 
+over all available sessions and creating Python objects containing both the signals and 
+metadata of each acquisition window. As a result, one binary Pickle [12] dump file is 
+generated for each individual session. Also, while the HDF5 files contain the entire set of 
+signals transmitted by the sensors, after this step, only the required variables are sent to 
+the subsequent modules, significantly reducing the dataset dimension.
+In offline mode, when multiple acquisition files are available, the signal extraction 
+phase can be accelerated by enabling multiprocessing, which launches jobs that run in 
+parallel for each HDF5. Nevertheless, this feature is disabled by default in order to pre -
+vent an increase in the hardware requirements for this infrastructure.
+Aware of common practices in industrial environments, the pipeline needs to be 
+robust to periodic changes in the machine setup. To enhance its flexibility, the configu -
+ration allows for the possibility of providing a customized set of input channels. This is 
+achieved by providing a simple JSON file [13], which allows the user to reassign all the 
+default channels with the new nomenclature employed by the sensors. This ensures the 
+pipeline’s operativity even with new devices. The online procedure (Sect. “ Online pro-
+cessing”) provides a dedicated mapping of the channel streams, which can reproduce 
+intermediate HDF5 files with the same structure, thus easily connecting to the rest of 
+the pipeline. This step is of critical importance for scalability. If different data sources 
+are provided, developing an ad-hoc plugin to connect the new signals to the default key 
+structure and proceed with the flow-through will be sufficient. On the other side, the 
+usage of Pickle files enables an initial unfolding of the larger HDF5 files and the elimina -
+tion of redundant or unnecessary variables.
+The pipeline has been tested using data from various sources, including accelerom -
+eters (vibration), thermometers (temperature), multimeters (current, voltage), and field 
+buses (speed, torque). Such data was sampled at high (25 kHz) and low (1 Hz) frequen -
+cies. The procedure is described in a general manner, as it must be applicable to all types 
+of signals collected by the sensors. However, the literature [14–16] clearly shows that 
+vibrational signals are the most informative in the context of predictive maintenance for 
+rotating systems.
+Feature extraction
+The second block of the pipeline encompasses the entire feature extraction stage. In 
+predictive maintenance focusing on diagnostics and prognostics of rotating machin -
+ery, most state-of-the-art models necessitate a preprocessing step aimed at extracting 
+significant features that more accurately reflect the degradation status of the observed 
+component. The binary files generated in the previous stage contain the time series 
+associated with the sensors’ measurements, organized in sessions, sorted by acqui -
+sition time, and with the associated metadata. The module, iterating over each file, 
+extracts all the single acquisition objects within the sections and further fragments 
+them into non-overlapping sub-acquisition windows of parametrically adjustable 
+
+--- PAGE 7 ---
+Page 7 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+length. This procedure ensures a higher number of samples available and equal-length 
+sub-signals, thus generating more consistent features across the entire dataset.
+The preponderance of the developed functions has been designed explicitly for ana -
+lyzing vibrational signals, given their superior informative value in condition moni -
+toring tasks. Information brought by other variables, such as the device temperature 
+or the operational velocity of the apparatus, can also be incorporated into the models, 
+for example, through statistical representation (average, standard deviations).
+Digital Signal Processing (DSP) is a crucial tool in extracting meaningful features 
+from the signals acquired by the sensors. The effectiveness of predictive maintenance 
+is heavily reliant on the relevance of this information, as these meaningful features 
+serve as the building blocks for predictive models, providing valuable insights into 
+the health and performance of the machinery. These features can encompass vari -
+ous characteristics, including frequency-domain analysis, time-domain analysis, sta -
+tistical measures, and spectral analysis. Consequently, selecting variables that most 
+accurately reflect the deterioration of the apparatus’s operational regime represents 
+a critical stage in formulating maintenance strategies. The pipeline implements the 
+most common features provided by DSP , that have been used, in the years, as condi -
+tion indicators for some kind of tasks affine with condition monitoring [14, 15, 17, 
+18]. For simplicity, they are grouped by output dimensionality.
+The actual list of one-dimensional features implemented is:
+– Time-Domain Statistics
+– Wavelet Packet Energy
+– Hilbert-Huang
+– Kurtogram statistics
+– Wavelet statistics
+– Frequency-domain statistics (from the power spectrum)
+– Rolling Mean, Variance, RMS
+Most 1-dimensional features consist of statistics (mean, variance, maximum, peaks, 
+etc.) extracted from the transformed signal. In this way, the meaningful content of the 
+signal is preserved and compressed in a few informative variables.
+The actual list of two-dimensional features implemented is:
+– Short-Time Fourier Transform (STFT)
+– Continuous Wavelet Transform (CWT) [19]
+– Kurtogram [20]
+– Mel-Frequency Cepstral Coefficients (MFCC) [18, 21]
+– Nested Plots (NP) [22]
+The module also supports the extraction of complex-valued features, like the Short-
+Time-Fourier-Transform [23, 24], of which one can take the magnitude or continue 
+with non-real-valued operations. The raw signal can be treated as a feature in itself 
+and carried forward without additional processing, as many recent transformer-
+based models claim high performances when taking in input time series [25, 26]. 
+
+--- PAGE 8 ---
+Page 8 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+Alternatively, rolling variables (the pipeline implements rolling mean, rolling vari -
+ance, and rolling mean-square) can represent a good trade-off between maintaining 
+the time series structure and, at the same time, compressing the information stored 
+in the data.
+The module also implements some canonical filters to be applied to the signal before 
+processing. They could help reduce the noise or remove undesired frequencies:
+– Band reject based on Chebyshev type II [27]
+– Band pass FFT denoising [28]
+– Wavelet soft-thresholding denoising [29]
+– Savitzky-Golay [30]
+Another functionality implemented in the block is automatically managing gaps in the 
+signals. Given that data acquisitions and transmissions are not always synchronized 
+and stable, the acquisition objects created in the preceding block are monitored and, if 
+necessary, realigned to preserve the dataset’s coherence and avoid missing or duplicate 
+samples. Finally, the pipeline enables the signal to be downsampled to a lower frequency 
+before feature extraction [31]. This allows the results to be aligned across sensors with 
+different sampling rates and facilitates the comparison of the results achieved on a nar -
+rower spectrum. The features extracted from each sub-acquisition window are refor -
+matted as dictionary-like objects and saved as binary files. This approach ensures the 
+scalability of the pipeline even with heterogeneous data. The extraction phase is com -
+pletely configurable, allowing for the inclusion of specific features or parameter varia -
+tions tailored to each experiment. Additionally, the two cases of diagnosis and prognosis 
+may require separate setups, and thus, they are handled independently. A metadata file 
+is compiled to maintain a log of the domain-specific details of every acquisition, with 
+one entry for each distinct binary file. The hardware requirements may vary contin -
+gent upon the specific features selected, with higher memory consumption requisite for 
+tasks involving images, like spectrograms or nested plots, compared to those involving 
+sparser or one-dimensional variables. Nevertheless, the resultant files from this phase 
+serve more of a transient purpose, as they will be subject to recombination and rescaling 
+in the subsequent step. Consequently, under strict constraints on the available memory, 
+these files could theoretically be deleted post-processing yet remain recoverable from 
+the original HDF5 files.
+For the case study presented below in “Gearboxes case study” , better prediction perfor-
+mances were obtained considering MFCC, Time-Domain Features, and Rolling RMS of 
+the signal.
+Splitting
+The third and final block of the ETL part of the pipeline deals with the final preparation 
+and organization of the samples just before the training and inference modules of the 
+models. The main objective of this Section is to arrange a dedicated setup for the vari -
+ous domain adaptation algorithms (Sect. “Domain adaptation ”), which are the final part 
+of the infrastructure. Consequently, the previously extracted features are organized into 
+source and target sets, each including train, validation, and inference subsets.
+
+--- PAGE 9 ---
+Page 9 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+The splitting step, which is fully configurable, allows the train-validation-test division 
+to be defined by either stating the percentage or the exact number of hours of data that 
+should be added to each subset. Furthermore, the pipeline automatically assigns the 
+“healthy” or “faulty” labels to the samples indicated for diagnosis tasks. The module cop -
+ies the files into the appropriate subfolder and updates a metadata file with the new des -
+tination path. This allows the pipeline to keep track of the files and recombine them in 
+multiple source-target combinations.
+Duplicating all files is not an optimal storage solution. However, this approach can be 
+beneficial in guaranteeing the best performance from the actual setup when working 
+with heterogeneous data and running multiple experiments. In real-time monitoring, 
+data generated within this block can be deleted right after being used by models to free 
+up space.
+Once per experiment, a normalization object is fitted on a custom portion of the data -
+set and then used to rescale all the upcoming features.
+Among the methods implemented, the most common choices are standardization and 
+min-max scaling. These practices have allowed a successive memory-friendly data-load -
+ing step during the model training and inference phases. In industrial applications, sen -
+sors often collect data for very long periods; thus, the possibility of efficiently selecting 
+and loading the samples assumes high relevance. A more detailed discussion of domain 
+adaptation algorithms is presented later in the paper.
+High‑level feature extraction
+A common and straightforward approach to fault detection tasks is to compare signals’ 
+features with some reference thresholds, which may be obtained from literature or ear -
+lier studies [32, 33]. However, direct confrontation may be deceptive because signals are 
+frequently acquired in different dynamic situations or from different devices or sensors.
+In the presented framework, an intermediate module provides an alternative linkage 
+between the low-level features extracted by the ETL stage and the models implemented 
+afterward. The objective is to provide a novel set of more domain-independent variables 
+that could enable a more fair comparison. Furthermore, integrating these higher-level 
+features may reduce the workload for subsequent diagnostic and prognostic algorithms 
+by supplying new data that are more compressed, more sensitive to changes in the 
+machine’s health, and, therefore, better suited for anomaly detection tasks. It is still pos -
+sible to feed features such as raw signals or time-frequency representations, like MFCCs, 
+directly into the models by simply skipping this block. However, this may compromise 
+the scalability of the solution, especially in situations where an extended period of data 
+acquisition or a demanding transfer learning step is required.
+To grant an higher level of abstraction in the feature engineering process, the pipeline 
+leverages autoencoders, well known deep learning architectures with extensive literature 
+in anomaly detection tasks and widespread application in the area of condition monitor-
+ing [25, 34, 35].
+The solution implements a Multi-Variational Autoencoder (MultiVAE) model, a 
+composite architecture that processes the different feature channels from the preced -
+ing modules, automatically adapting to their types and dimensions. Additionally, the 
+MultiVAE is designed to enhance the information content of the lower-level features, 
+
+--- PAGE 10 ---
+Page 10 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+thereby providing a more accurate reflection of the machine’s degradation status at 
+the subsequent stages of the pipeline.
+As the name suggests, the architecture employs three different categories of 
+autoencoders:
+– A Variational Autoencoder for one-dimensional vectors of features (RMS, statistics, 
+...) [34, 35];
+– A Convolutional Autoencoder for two-dimensional features (MFCC, Fourier trans -
+forms, spectrograms) [36];
+– An LSTM Autoencoder for time-series (raw signal, rolling mean) [25, 37].
+The training procedure and the network’s primary parameters are entirely customiz -
+able. At the same time, the pipeline automatically selects the optimal architecture, 
+depending on the collection of selected features generated by the earlier stages. The 
+complete MultiVAE setup workflow is shown in Fig. 2 .
+The model employs the features extracted from the signals as independent channels 
+to generate a compressed latent representation of the input data. The latent space is 
+deliberately formed of a limited number of variables, thereby enforcing the compres -
+sion of the information contained in the input. Typically, only data from the experi -
+ment’s initial period, comprising samples still deemed “healthy” status, are utilized to 
+train the model. From this perspective, the model can be conceptualized as a denois -
+ing autoencoder, capable of recognizing artifacts in the healthy features but gradu -
+ally losing its generalization capabilities beyond this working point. As the machine 
+status gradually deteriorates, the characteristics retrieved by the vibration signal start 
+to deviate from stable conditions, accumulating more noise. Therefore, the changes 
+in the latent space can be used as a reliable measure of this degradation and exploited 
+for anomaly detection. Empirical evidence suggests that the most effective variable 
+Fig. 2 Anomaly detection setup with multiple-variational autoencoders
+
+--- PAGE 11 ---
+Page 11 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+for replicating this decline is the model’s reconstruction loss, whose gradual deterio -
+ration across the machine’s lifetime is clear in the examples reported in the Fig. 2 .
+Autoencoders ensure enhanced operational efficacy, particularly in terms of hardware 
+requirements. In support of this consideration, the technical details of the implemented 
+architectures, the training phase, and the devices utilized in the case study experiments 
+are presented in Appendix A . These models exhibit a contained parameter count and 
+are designed to learn only from a portion of the data, typically spanning the initial hours 
+of the experiment. This allows the training phase to be run completely offline, which is 
+particularly useful in scenarios characterized by stringent online device constraints. The 
+updated network’s weights can be deployed within a lightweight online setup. Portability 
+is, in fact, another of the main qualities of this pipeline. Finally, autoencoders facilitate 
+the compression of high-dimensional features, such as the frequently used MFCCs, into 
+subsets of variables rearranged in tabular formats, expediting successive domain adapta -
+tion steps and drastically reducing the memory requirements.
+In the development stage, autoencoders’ architectures were engineered to overfit 
+the training dataset on purpose. This strategy aimed to compress input information of 
+a healthy configuration, leveraging the divergence of points in the latent space and the 
+reconstruction error as metrics for assessing health degradation. Notably, a small latent 
+space leads to an efficient latent representation, enhancing model sensitivity to devia -
+tions in system health.
+To enhance the resilience of diagnostic and prognostic models, the pipeline facili -
+tates the incorporation of anomaly detection indices with the variables generated by the 
+autoencoders. Over the years, numerous machine learning algorithms have been devel -
+oped to identify irregularities and deviations from “ordinary conditions” . The pipeline 
+integrates some general and common methodologies, allowing users to increase the 
+number of signals connected with the machinery’s health status degeneration. The avail -
+able methods include One-Class SVM [38], Local Outlier Factor [39], Isolation Forest 
+[40] and Elliptic Envelope [41], which can be applied to either the signal itself or the 
+latent space of the autoencoders.
+Each experiment is processed separately within this pipeline block, and the final fea -
+tures are eventually combined, rearranged, and gathered to create a distinct tabular data-
+set that ensures a compressed depiction of the monitored component’s health condition.
+In the forthcoming case study (Sect. “Gearboxes case study”), the MultiVAE model has 
+been exclusively employed for the prognosis task, combining the compressed latent rep -
+resentation of MFCCs, time-domain features, and rolling RMS values from the vibration 
+signal (as detailed in Sect. “Data ETL ” , paragraph Feature Extraction). The novel tabular 
+data were constructed utilizing the reconstruction errors of the three autoencoders and 
+their respective latent variables. Conversely, within the diagnostic problem, the original 
+MFCCs underwent direct processing without intermediary compression, accordingly 
+undergoing the domain adaptation phase.
+As previously articulated, industrial applications necessitate an approach that accom -
+modates their inherent diversity and specificity, precluding the application of a singu -
+lar, universally applicable methodology. It is crucial to remark that this paper does 
+not want to delineate an optimal strategy for resolving condition monitoring tasks; 
+rather, it focuses on presenting a flexible and complete framework. This objective is 
+
+--- PAGE 12 ---
+Page 12 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+complemented by a validation conducted in a real-world scenario, for which a valid and 
+reliable solution is presented.
+Domain adaptation
+The final module of the pipeline contains the models implemented to fulfill tasks of diag-
+nosis and prognosis of the machinery’s health status (the complete workflow is summa -
+rized in Fig. 3).
+One of the main challenges inherent in industrial systems lies in the distinctive nature 
+of each possible setup configuration. The unique attributes encompassing operational 
+modalities, mechanical component heterogeneity, variability in consumption and utili -
+zation, and sensor acquisition disparities further underscore each setup’s individuality. 
+One approach to mitigate this challenge involves conducting comparative analyses with 
+a designated reference experiment characterized by a well-documented lifespan. PM 
+models can attempt to project this information onto the new monitored setup by extrap-
+olating insights derived from this reference scenario. Consequently, the incorporation of 
+domain adaptation techniques becomes essential in the development of a trustworthy 
+and general solution [42, 43].
+Domain adaptation (DA) is a subcategory of transfer learning, providing algorithms 
+and techniques designed to address the common problem in which the distribution 
+of data used for training a model (source domain) differs from the distribution of data 
+where the model is deployed (target domain). In a monitored system, the accuracy of 
+predictive models is often compromised because the source domain, typically repre -
+sented by historical data or simulated environments, diverges substantially from the 
+operational context. Domain adaptation will facilitate the seamless knowledge transfer, 
+thereby mitigating performance degradation and enhancing generalization capabilities 
+across heterogeneous domains. Finally, domain adaptation promotes the optimization of 
+resource utilization and cost-effectiveness by eliminating the need for domain-specific 
+model retraining in the target operational context.
+The proposed pipeline design does not implement baseline algorithms for the various 
+tasks it addresses. Those, whether based on feature engineering with manually defined 
+criticality thresholds, or traditional machine learning techniques, were intentionally 
+excluded. This decision was informed by several key considerations. As discussed earlier, 
+Fig. 3 Workflow of the predictive models with domain adaptation
+
+--- PAGE 13 ---
+Page 13 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+the systems and configurations that the pipeline is designed to manage are highly heter -
+ogeneous. This variability, combined with the need to accommodate data from different 
+implants and sensors, necessitates a highly flexible solution, for which deep learning is 
+particularly well-suited. Additionally, the large volume of industrial data, often gathered 
+continuously over several years in real-world, non-accelerated environments, requires 
+models capable of scaling effectively with large datasets. This issue has been extensively 
+addressed in the literature [44–48]. While simpler models often demonstrate superior 
+performance and, notably, greater interpretability of the decision-making process, deep 
+learning architectures excel in scalability and generalization across different configura -
+tions. Furthermore, they can leverage the extensive range of transfer learning algorithms 
+available in the literature, that enable even higher levels of adaptability and generaliza -
+tion. In the presented case study (Sect.  5), simpler machine learning algorithms strug -
+gled to achieve significant results and lacked the ability to generalize across multiple 
+experiments. In contrast, deep learning models demonstrated superior performance.
+This work encompasses some of the most common deep learning domain adapta -
+tion algorithms, re-adapted from the PyTorch implementation proposed in the public 
+GitHub repository “DeepDA” [49]. The authors presented their work as a lightweight, 
+extendable, and easily learnable toolkit that precisely met the needs of the pipeline. 
+Aware of the rapid development in Condition Monitoring, it would have been impracti -
+cal to include a unique solution in the infrastructure, given the frequency with which 
+new frameworks are proposed. Consequently, the pipeline incorporates a few general 
+and well-established algorithms while remaining flexible and adaptable to setup-specific 
+routines or emerging innovative architectures.
+The fundamental infrastructure of the DA module involves essentially three networks:
+– A Transfer Network, the main core of the setup, implements the transfer rule and 
+produces a latent high-dimensional representation of the input data;
+– A Domain Discriminator, to learn distinguishing the sample domain (source or tar -
+get);
+– A Predictive Model, focused on learning the main task (a classifier for diagnosis prob-
+lems and a regressor for prognosis ones).
+This simple design facilitates the implementation of several DA algorithms proposed in 
+recent literature while concurrently accommodating user-defined optimization functions 
+or case-specific transfer networks. At the time of this paper’s composition, the reposi -
+tory hosts two adversarial-based algorithms: Domain-Adversarial Neural Networks [50] 
+and Dynamic Adversarial Adaptation Networks [51]. These algorithms, operating at the 
+training level, aim to map input variables onto a shared latent space, rendering target 
+samples indistinguishable from labeled source samples. Other techniques, such as Maxi-
+mum Mean Discrepancy (MMD [52]), Correlation Alignment for Unsupervised Domain 
+Adaptation (CORAL [53]), Batch Nuclear-norm Maximization (BNM [54]) and Local 
+MMD (LMMD [55]), on the other hand, are metric-based procedures and endeavor to 
+minimize specific loss functions to align features originating from distinct domains. For 
+those, the Domain Discriminator is usually replaced by artefacts within the cost func -
+tion. Moreover, the proposed module accommodates a multi-source modality, wherein 
+
+--- PAGE 14 ---
+Page 14 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+training batches are assembled proportionally by mixing samples from various reference 
+experiments. This approach is anticipated to enhance information exchange in scenarios 
+characterized by the availability of multiple data sources.
+The backbone of the transfer learning infrastructure is designed to be versatile, sup -
+porting both diagnosis and prognosis tasks. A detailed discussion of specific use cases 
+will be provided in subsequent Sections, while in what follows, the main focus is on the 
+domain adaptation step.
+The considered feature set comprises a combination of the high-level variables gen -
+erated by the MultiVAE (Sect.  “High-level feature extraction ”), alongside the features 
+extracted from the raw signals through digital signal processing operations. The former 
+should be more helpful in this context, as they have been designed to be more domain 
+invariant. Nevertheless, since each machine is processed independently, a transfer learn-
+ing step can still help map the insights obtained from historical data to the ongoing 
+experiment.
+In the case study discussed later, the Domain-Adversarial Neural Network emerged 
+as the most proficient algorithm for exploiting vibration signals. Here, the transfer net -
+work functions as a novel feature extractor aiming to align the latent spaces of the source 
+and target domains through its transfer loss, rendering them indistinguishable. In oper -
+ational terms, these networks were trained simultaneously but with different learning 
+rates, minimizing a composite loss function comprising the regressor’s mean-squared 
+error and the discriminator’s cross-entropy. Further details of the employed architec -
+tures, parameters, and training methodologies are provided in Appendix A .
+Selecting an appropriate source domain is a crucial step within condition monitoring 
+applications, significantly influencing the accuracy and validity of predictive outcomes. 
+Without a universal criterion, the choice hinges upon empirical validation. The over -
+arching strategy involves selecting an experiment that closely mirrors the monitored 
+machine’s mechanical attributes and usage dynamics, guided by any available prior 
+information. This approach should facilitate the transfer of knowledge between coherent 
+environments. In industrial contexts, to ensure adequate preparation for new compo -
+nents to be monitored, it is imperative to organize a diverse array of experiments, encap-
+sulate a wide spectrum of configurations, and be able always to provide a reliable set of 
+source data (as in the case presented in Appendix B).
+Another advantageous aspect of employing this domain adaptation framework is 
+its minimal hardware demands, in continuity with the objectives of the autoencoder-
+based feature extraction methodology outlined in Sect. “High-level feature extraction ”.  
+In addition to the modest parameter count of the neural networks involved (Appendix 
+A), the training phase occurs only once, after the initial data collection phase of the tar -
+get experiment. In a manner analogous to the MultiVAE model, the initial data samples 
+obtained pertain to a system still in a healthy condition, thus establishing a baseline for 
+the machine status.
+An alternative approach could have been the periodic retraining of the domain adap -
+tation model in a continuous learning framework as new data arrive. Nonetheless, in 
+the context of real-world components, monitoring operations may persist for extended 
+durations, potentially spanning years, resulting in a substantial accumulation of large 
+volumes of data, necessitating prolonged training times and increased hardware 
+
+--- PAGE 15 ---
+Page 15 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+prerequisites. Moreover, different kinds of machine utilization and consumption could 
+exacerbate model performance degradation, compounded by the absence of a standard -
+ized labeling protocol for newly acquired samples.
+Consequently, it is believed that adopting a lightweight yet reliable and portable setup 
+is imperative. This approach significantly diminishes the duration of simulations and 
+tests, obviating the need for a progressive retraining process. It also cuts the costs asso -
+ciated with periodic data transmission and storage. Furthermore, online operations are 
+reduced to only model inference and forecasting tasks by conducting the training phase 
+offline on dedicated hardware.
+The literature on transfer learning algorithms, in particularly in the field of fault diag -
+nosis, offers a wide range of solutions. A common challenge addressed in this work is 
+the scarcity of target samples in real-world applications, leading to the development of 
+innovative variants of traditional domain adaptation techniques. Recent advancements 
+include the use of more complex architectures [56], the incorporation of GAN-like gen -
+erators to augment input datasets [57], and the implementation of attention mechanisms 
+to extract even more domain-invariant features [45].
+There are also alternative approaches that do not rely on the aforementioned meth -
+odologies, though they are generally less effective in terms of generalizability. These 
+alternatives, however, remain noteworthy. They include purely machine learning-based 
+methods that leverage advanced feature engineering [58], hybrid approaches combining 
+residual convolutional neural networks with support vector machines [44], and meth -
+ods that replace the anomaly detection phase with statistically driven techniques [59]. 
+Additionally, the work of ref. [47] is worth highlighting, wherein specialized sensors are 
+used to capture vibrational data as images, which are then processed using image-based 
+methodologies.
+Fault diagnosis
+In industrial system monitoring, the topic of fault detection and diagnosis, namely 
+locating and understanding the underlying cause of anomalies or malfunctions in a sys -
+tem, is crucial. Accurately identifying parts of a complex apparatus that exhibit abnor -
+mal behavior enables timely intervention and remediation, thereby helping to prevent 
+machine downtimes, increase dependability, and avoid costly system failures.
+Most of the features extracted in the stages described until this point can be used 
+to indicate anomalies in the sensor measurements, at least in comparison with a base -
+line of ordinary behavior. In the case study under consideration, the optimal strat -
+egy was to rely on the MFCC (Sect. “Data ETL ”) of the vibration signal. The feature 
+extractor network comprised one-dimensional convolutional and linear layers in 
+this case. Although the model required two-dimensional features, the preprocessing 
+step involved computing the mean value across the rows to reduce the fluctuation of 
+the features in the time domain and to focus the analysis on the frequency domain. 
+Further technical details regarding the training phase and the architecture are pro -
+vided in the Appendix A . Fault diagnosis often involves different techniques, varying 
+according to the monitored component or available sensors. This pipeline imple -
+ments a dedicated module that reframes the problem as a classification task, thereby 
+
+--- PAGE 16 ---
+Page 16 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+enabling the generalization to new experiments by applying the domain adaptation 
+algorithms presented in Sect. “Domain adaptation ”.
+The implementation requires a set of source case studies composed of samples col -
+lected (and processed) from healthy and faulty conditions. A class represents each 
+condition, and the classifier is trained to distinguish such classes. The classifier 
+is trained using the adversarial domain adaptation framework in which the hidden 
+features generated by the healthy part of the target experiment are aligned with the 
+healthy hidden features of the source sets Being set up as an anomaly detection clas -
+sifier, the algorithms can also be trained offline, with the initial “healthy” hours of the 
+monitored experiment providing the model with the baseline conditions.
+During the inference phase, in online running, the module outputs two fundamen -
+tal metrics: 
+1. The classification probability of the new features representing a healthy configuration 
+or one of the known fault classes;
+2. The relative risk, defined as the ratio between the current probabilities the diagnosis 
+model returned and those observed during the training phase.
+As a machine component gradually deteriorates, the pipeline is expected to warn 
+users about the specific part presenting anomalies. This is achieved by returning, for 
+each acquisition, a vector of probabilities associated with the different health condi -
+tions. Conversely, the values associated with the healthy class will inevitably decline 
+over time due to the inevitable consumption. An illustrative example of typical behav -
+ior extrapolated within a real-world experiment is presented in Fig.  4, which depicts 
+a typical scenario ending with the pinion breaking. As the test progresses, it becomes 
+evident that the probability associated with the healthy class declines while the val -
+ues connected with the classes of the faults increase. Among these, the pinion class 
+emerges as the most prominent, as evidenced by the relative risk on the right. A 
+detailed explanation of the case study is provided subsequently in Sect. “ Gearboxes 
+case study ”.
+Fig. 4 Example of diagnosis predictions on a real-world experiment
+
+--- PAGE 17 ---
+Page 17 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+RUL estimation
+Machine health prognostics is the other area of research in this context. Unlike diag -
+nostics, prognostic models take a step further by predicting the potential evolution of 
+a device’s damage over time, enabling timely interventions to prevent costly downtimes 
+and maintain operational reliability. By leveraging predictive techniques, prognostic 
+models can anticipate and warn about potential failures, optimize maintenance strate -
+gies, enhance safety, and increase the machine lifespan in industrial plants. Prognostic 
+models are designed to provide reliable estimates of the future state of a system based on 
+its current condition and operational history. They also allow the forecasting of critical 
+parameters such as the Health Index (HI) and the Remaining Useful Life (RUL) [60, 61], 
+which are indicators of the health status of the component being actively monitored.
+From an operational standpoint, the prognostic model implemented in the pipeline is 
+based on the same domain adaptation backbone described in Sect. “Domain adaptation ”.  
+The setup employs domain adversarial learning to train a regressor on one or more com-
+plete run-to-failure sources. This enables the model to learn from the machine’s entire 
+lifespan, thereby enhancing its capability of mapping the observed features’ anomalies to 
+reliable health index values. The input variables are typically comprised of a combination 
+of Digital Signal Processing features (Sect. “Data ETL ”) and MultiVAE (Sect. “High-level 
+feature extraction”) features. However, training a regressor requires a characterization 
+of the source information. In the absence of a general and objective strategy to label the 
+training samples, empirical observations have led to the hypothesis of a linear degrada -
+tion, which appears to represent a satisfactory approximation over time. Consequently, 
+each feature in the source set is assigned a corresponding Health Index value in the 
+interval [1,0], inversely proportional to the running time of the experiment. This behav -
+ior is then transferred to the target latent space during the domain adaptation phase, 
+essentially enforcing the trends of the target features to collapse on such linearity and 
+providing a punctual estimate of the Health Index for the new samples. As previously 
+outlined in Sect. “Domain adaptation ” , the model’s training during real-time monitoring 
+necessitates only the target experiment’s initial “healthy” hours to deceive the discrimi -
+nator in an adversarial learning setup. In contrast, the regressor is trained exclusively 
+with the labeled source samples. The final state of the architecture should comprise a 
+regressor model capable of functioning indiscriminately across the two domains, thereby 
+enabling the generation of a punctual health index estimate during the forward pass.
+This decision aligns with the objective of developing a lightweight and computationally 
+efficient processing pipeline. Much of the existing literature focuses on addressing the 
+scarcity of target points, often through approaches like sample reweighting [48], which 
+necessitate gradual retraining of architectures as degradation progresses. Recently, 
+transformer-based alternatives, such as those proposed in ref. [46], have gained popular-
+ity due to their widespread adoption. However, these methods have also been reported 
+to exhibit predictions instability when faced with abnormal dynamics and external inter-
+actions, conditions commonly encountered in industrial settings. Furthermore, incor -
+porating transformers into a deep learning model significantly increases computational 
+demands, conflicting with the design goals of this pipeline.
+The number of remaining useful hours until machine failure can be estimated by ana -
+lyzing the general trend of the Health Index for an ongoing experiment. This is achieved 
+
+--- PAGE 18 ---
+Page 18 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+by re-adapting, in the pipeline, a robust open-source forecasting algorithm, such as 
+Facebook Prophet [62], to support breaking-point prediction. Model predictions can 
+show high fluctuations in real-world data, which is often characterized by large amounts 
+of noise and discontinuities. Consequently, simple forecasting approaches such as linear 
+interpolations can be problematic and misleading if used without further consideration. 
+To overcome this problem, the proposed solution adopts Prophet [62] to extrapolate the 
+RUL. According to its documentation:
+“Prophet is a procedure for forecasting time series data based on an additive model 
+where non-linear trends are fit with yearly, weekly, and daily seasonality, plus holi -
+day effects. It works best with time series with strong seasonal effects and several 
+seasons of historical data. Prophet is robust to missing data and shifts in the trend 
+and typically handles outliers well. ”
+To our knowledge, no previous research has exploited this algorithm for condition 
+monitoring applications, as it is primarily designed to analyze trends in economic con -
+texts. However, even if machinery vibrations cannot be commonly considered seasonal 
+data, the robustness of the model to the common frequent changes in the Health Index 
+appears appropriate for this task. Furthermore, as the lifespan of industrial machines is 
+commonly several years long, the algorithm could detect periodicity (or seasonality) in 
+usage and maintenance and exploit this information to improve accuracy.
+This choice is contingent on the case study and is not guaranteed to be the opti -
+mal solution for all configurations and setups. However, as the pipeline is designed to 
+function in different environments, it allows for the parallel implementation of several 
+alternatives, thereby enabling a fair comparison of the different methods. Potential alter-
+natives to Prophet, depending on the type of machine and data the user will be working 
+with, include:
+• Linear and polynomial interpolations (if the deterioration is sufficiently regular over 
+time);
+• Long Short-Term Memory (LSTM) networks [63];
+• Auto-Regressive Integrated Moving Average (ARIMA) [64].
+Fig.  5 depicts an illustrative example of the anticipated behavior of the forecasting 
+algorithm at a specific point in the operational lifetime of the monitored device. It also 
+Fig. 5 Example of prognostic prediction in a real-time experiment
+
+--- PAGE 19 ---
+Page 19 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+serves as a comprehensive display of the machine’s status, offering immediate insights 
+to the technician responsible for the pipeline. A detailed description of the scenarios 
+in the image, with a quantitative analysis of the experiments analyzed, is provided in 
+S e c t .“  Gearboxes case study”.
+Online processing
+One of the key advantages of this pipeline is its adaptability, which allows for the recom-
+bination of all the modules described with ease. A plugin has been developed to facilitate 
+the execution of the aforementioned modules in an online setting, with data acquisition 
+facilitated through a Message Queuing Telemetry Transport (MQTT) broker and real-
+time processing. MQTT is a widely adopted transmission protocol in industrial applica -
+tions, offering robustness and reliability in low-bandwidth networks [65].
+For companies, the availability of a framework capable of operating seamlessly in both 
+offline and online modalities holds considerable significance. Online processing assumes 
+importance because it simplifies portability and guarantees remote management capa -
+bilities such as real-time monitoring and alerting.
+The online procedure has been designed to be scalable and low-memory demanding, 
+thus suitable for deployment on an edge computing model (technical specifications of 
+the hardware employed are reported in Appendix A). Condition monitoring can run 
+for several years and necessitates balancing the costs of data transfer and storage. The 
+data stream is rarely continuous, a more common setup consists in sending periodic fix-
+sized acquisitions that can be loaded, processed and then discarded, to preserve space. 
+As previously discussed in Sects.  “High-level feature extraction ”,  “Domain adaptation”,  
+the models require only an initial training phase that can run completely offline. Conse -
+quently, the model’s weights can be deployed at run-time, and the inference phase can be 
+reduced to the last independent period of data without necessarily reloading the whole 
+experiment. That’s a very convenient strategy that optimizes hardware usage.
+The initial stage of the online version of the pipeline is the data acquisition step. Upon 
+the beginning of an online experiment, the pipeline collects a specified number of hours, 
+which are subsequently utilized as a training set for the models. Afterward, the pipeline 
+proceeds to the inference phase for each subsequent acquisition. Following the real-time 
+data processing and feature extractions, the pipeline interrogates the trained models 
+and transmits the predictions through the MQTT broker for diagnostic and prognos -
+tic activities. The modular architecture of the pipeline affords scalability across various 
+communication channels for result dissemination, including dashboards and real-time 
+databases. Furthermore, the pipeline incorporates a set of recovery protocols to address 
+potential interruptions, such as preserving the pipeline’s operational state to facilitate 
+resumption from a specific execution juncture in the event of failure. Another notable 
+characteristic entails parallelizing the operations of the models within non-blocking par-
+allel threads. This approach ensures that computationally intensive tasks executed by the 
+models do not impede the workflow of the pipeline, instead functioning autonomously 
+within distinct instances.
+An online functioning pipeline is a fundamental block of a condition monitoring 
+framework.
+
+--- PAGE 20 ---
+Page 20 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+Gearboxes case study
+The pipeline has been developed over three years in collaboration with a leading com -
+pany specialized in producing gear motors, drive systems, planetary gearboxes, and 
+inverters [66]. The project’s final objective was the definition and realization of predic -
+tive maintenance algorithms for fault diagnosis and prediction for their products and 
+clients. Such collaboration enabled the development of the pipeline within a real-world 
+setting, with partial control of the environment and of the experimental conditions.
+A total of forty-eight tests were conducted during the project duration, with datasets 
+collected from five different gearbox families (coaxial gearboxes, planetary gearboxes, 
+angular axes, worm-type gearboxes, and parallel axes) and covering most common 
+usages and configurations. These experiments were characterized by dynamical lifespans 
+resulting from different mechanical loads, rotational speeds, prototypes, and interven -
+tions. The tests can be divided into two categories: endurance experiments, which evalu-
+ate the predictions of the prognostic model, and “healthy-faulty” experiments, in which 
+damage to the system was artificially simulated and sensor measurements were recorded 
+in damaged and non-damaged cases. In Appendix B, a few examples of the different 
+deterioration patterns observed in the gearboxes illustrate the wide range of different 
+dynamics the model had to support.
+The diagnosis setup employed artificially simulated faults to collect vibration signals 
+from healthy and faulty machinery. Five possible damage scenarios were considered for 
+the main components of gearboxes: solar, pinion, crown, bearing, and unbalance. The 
+diagnostic model returns each class’s corresponding probability of occurrence and rela -
+tive risk.
+Given that industrial devices are typically assumed to last for many years under nor -
+mal load conditions, the data acquisition period was reduced to just a few months by 
+accelerating the experiments by removing lubrication or increasing speed and torque 
+beyond nominal usage. This approach allowed for the collection of reliable data for the 
+lifetime of many devices. Additionally, technicians performed maintenance during the 
+tests to extend their duration and simulate a real-world environment. The model could 
+often independently capture such interventions, showing a local increase in the health 
+index immediately after. Another advantage of testing the algorithms in real-time exper-
+iments is that less prevalent issues may be encountered in the offline setup. Interrup -
+tions to the data stream can lead to complications in the continuous predictions of the 
+models, particularly in instances where the system is idle. Still, the sensors continue to 
+transmit (noisy) data. The pipeline demonstrated resilience in correctly identifying and 
+handling these situations, logging the downstream periods, and excluding them from the 
+analysis and processing phases.
+Figures 4 and 5, which have already been presented, depict an actual example of the 
+return values of the pipeline after the inference tests. The former image represents the 
+results predicted by the diagnosis model in an endurance experiment conducted in 
+April 2022. The test was conducted on a coaxial gearbox, and the pinion broke after just 
+a few days due to installation problems. The model employed as a reference source a 
+dataset from the historical archive relative to another coaxial gearbox covering three 
+fault classes (bearings, pinions, crowns). It is evident that, as expected, the risk associ -
+ated with the component sustaining significant damage gradually increased over time, 
+
+--- PAGE 21 ---
+Page 21 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+while the probability associated with the healthy state decreased. With this prediction 
+available, the technicians could have terminated the trial before the sudden failure of 
+the machine, potentially identifying the installation error and preventing further costly 
+maintenance. The second image presents an example of the prognostic algorithm for an 
+endurance experiment conducted between June and September 2023. The source was a 
+coaxial gearbox, while the target was an angular gearbox. Figure  5 provides an overview 
+of a model prediction near failure. As previously explained in Sect.  “RUL estimation ”,  
+Prophet provides a forecast of the Health Index returned by the model, from which the 
+estimated breaking point of the machine can be extrapolated as the intersection between 
+the prediction and the x-axis. The remaining useful life is the number of hours until that 
+point. The algorithm also returns a confidence interval, which can be set depending on 
+the task, that can be exploited to define a corresponding range for the punctual pre -
+diction [RULmin, RULmax] . The algorithm has been designed to raise two warnings, “yel -
+low” and “red, ” in correspondence with the Health Index dropping below the thresholds 
+of 10% and 5%, respectively. The former warning indicates that the gearbox is heavily 
+damaged and requires replacement. In contrast, the latter warning indicates that the 
+machine is approaching a catastrophic failure and should immediately cease operation 
+to prevent further damage. Numerically, a red warning often corresponds to a RUL pre -
+diction of 0 h.
+For completeness, the performances obtained regarding RUL estimation are presented 
+and discussed in Appendix B for some of the cases. In conclusion, the configuration was 
+scalable, efficient, and cost-effective regarding hardware requirements, including stor -
+age, processing, training, inference, and transfer times.
+Pronostia
+The IEEE PHM 2012 data challenge, also known as PRONOSTIA, proposed a dataset for 
+estimating the Remaining Useful Life of rolling bearings. The released dataset includes 
+recordings from several run-to-failure experiments, with the aim of supporting the 
+development of prognostic models capable of accurately predicting bearing degradation. 
+A complete description of the challenge and dataset can be found in ref. [67]. Vibration 
+signals were collected at a sampling rate of 25.6 kHz, within acquisition windows of 0.1 s 
+every 10 s. The different acquisitions were conducted under varying operational condi -
+tions, requiring participants to develop models capable of generalize across them.
+Given these characteristics, this dataset serves as a valuable validation benchmark for 
+the pipeline, sharing several key similarities with the Bonfiglioli case study. The most 
+notable difference is the obvious shorter duration of the experiments compared to the 
+first, as well as a greater regularity in terms of intervention and machine consumption.
+The proposed pipeline has been applied to the new experiment, with hyperparame -
+ters re-adapted to accommodate the new dataset. Figure  6 illustrates examples of the 
+forecasted Health Index across various source-target combinations within the Pronos -
+tia dataset, labeled according to the official nomenclature. The numerical results, pre -
+sented in Tables  1 and  2, are reported according two distinct metrics. The first metric, 
+following the Bonfiglioli case, assesses the accuracy of the Remaining Useful Life (RUL) 
+predictions at the two default warning thresholds of the pipeline (Health Index levels of 
+
+--- PAGE 22 ---
+Page 22 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+10% and 5%). The second metric, designed to be less influenced by experiment duration, 
+evaluates the RUL half an hour before the real engine failure.
+These results demonstrate the effectiveness of the prognostic pipeline for new data -
+sets, highlighting its ease of implementation and its ability to yield reliable outcomes 
+even with baseline models. For more precise results, in practical applications, users are 
+Fig. 6 Health index forecasting for some combinations of pronostia experiments
+Table 1 Accuracy of the predicted Remaining Useful Life at the warning raised by the pipeline, for 
+some combinations of Pronostia experiments
+S‑T combination First Warning, 10% [h] Second Warning, 5% [h]
+RUL (true) RUL (pred) RUL (err) RUL (true) RUL (pred) RUL (err)
+1_7 → 2_6 0.56 0.53 [0.14, -] 0.04 0.28 0.24 [0, -] 0.04
+2_6 → 1_5 0.14 0.57 [0.36, -] − 0.43 0.13 0.56 [0.35, -] − 0.43
+1_6 → 3_3 1.19 1.28 [1.21, 1.33] − 0.08 1.19 1.27 [1.21, 1.33] − 0.08
+1_3 → 2_7 0.0083 0.0750 [0.0083, 0.1417] − 0.07 0.0028 0.0694 [0, 0.1361] − 0.07
+Table 2 Accuracy of the predicted Remaining Useful Life half an hour before engine failure, for 
+some combinations of Pronostia experiments
+S‑T combination RUL (true) RUL (pred) RUL (err)
+1_7 → 2_6 0.5 0.41 − 0.08
+2_6 → 1_5 0.5 0.92 0.42
+1_6 → 3_3 0.5 0.57 0.07
+1_3 → 2_7 0.5 0.56 0.06
+
+--- PAGE 23 ---
+Page 23 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+encouraged to enhance the setup by integrating advanced models or domain adaptation 
+techniques, requiring modifications only to the final structural block.
+Future works
+The pipeline and implementation presented in this paper proved to be a robust and scal-
+able solution for diagnosis and prognosis in industrial applications. Its modular archi -
+tecture facilitates seamless module substitution, contingent upon adherence to input/
+output format specifications. However, there are several avenues for improvement and 
+further research.
+A notable limitation of the pipeline lies in its reliance on relatively simple models, 
+which are designed for general applicability, but may not represent the optimal solution 
+for specific cases. The same infrastructure proposed, although modular, might be con -
+strictive when applied to systems significantly different from the case study examined. 
+This design reflects the intention to provide a flexible tool for development and research 
+rather than a ready-to-deploy industrial solution, as evidenced by the substantial num -
+ber of parameters requiring configuration. Additionally, the usage of deep learning tech-
+niques, while advantageous if not essential (as discussed in sect. “Domain adaptation ”), 
+reduces model interpretability, posing challenges for understanding and evaluating the 
+underlying decision-making process.
+To address this limitations and to keep up with the ongoing development in this fields, 
+emerging methodologies should be explored to enhance reliability and performance. 
+Alternative domain adaptation algorithms [48], including multi-source integrations [56], 
+are poised to replace the existing ones. In addition, as mentioned in Sect. “RUL estima -
+tion” , incorporating advanced techniques like LSTM networks for health index forecast-
+ing and RUL estimation could improve the reliability of the pipeline’s predictions.
+Moreover, the pipeline’s reliance on the manual selection of source experiments, prac-
+ticed according to the characteristics and operations of the target entity, underscores the 
+imperative of integrating domain expertise. Consequently, the proposed methodology 
+assumes a hybrid stance between model-based and data-driven approaches. The pipe -
+line may implement various automatizations to extract domain knowledge from the 
+solution, including unsupervised source set selection and automatic parameter tuning 
+for the models. Such enhancements could empower non-expert users to obtain reliable 
+machine health estimates, even without comprehensive domain familiarity.
+Conclusions
+In this paper, we address one of the main problems faced by modern industries: the 
+necessity of real-time processing of large volumes of data to develop reliable algorithms 
+that provide accurate representations of machinery status. As presented in Sect.  2, the 
+majority of the existing solutions are entirely automatized and addressed to non-experts 
+in the machine learning area, thereby limiting the potential for those seeking more con -
+figurable solutions to address their specific problems and for those who wish to keep up 
+with the latest developments in the field of predictive maintenance. We have designed 
+
+--- PAGE 24 ---
+Page 24 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+a comprehensive, modular, scalable data pipeline, integrating the data acquisition and 
+processing steps with recent deep learning solutions to the most common condition 
+monitoring tasks. Furthermore, the various functions are guaranteed to be compos -
+able, and the possibility of minimizing online operations is guaranteed, thereby promis -
+ing minimum hardware requirements. As reported in Sect. “ Gearboxes case study ” , the 
+pipeline has been tested on many real-world experiments (both in an offline and online 
+fashion) planned by Bonfiglioli, a leader company in the gearbox production, confirm -
+ing the technical characteristics planned for. Furthermore, these examinations dem -
+onstrated the software’s robustness and adaptability in addressing the most prevalent 
+issues encountered in a real-world setting. Despite not being the paper’s primary focus, 
+we present how the models have been implemented and validated in a realistic environ -
+ment, yielding satisfactory outcomes in fault diagnosis and remaining useful life estima -
+tion tasks. Additionally, it has been demonstrated that forecasting algorithms, such as 
+Prophet, could play a pivotal role in condition monitoring, providing further motivation 
+for future research endeavors.
+Appendix A Training details
+The pipeline was designed to run the algorithms implemented on the iMX8 ARM 64 
+bit [68] edge computing setup. The hardware made available 2GB of RAM and 16 GB of 
+eMMC, part of which was reserved for the installation of the requisite packages. As the 
+features are processed in real-time, the effective storage required can be reduced to the 
+space occupied by the features of a single acquisition window, which can be freed just 
+after the inference step. A proper setting of the batch size can help regulate the RAM 
+used. During the experiments, the training processes were performed using no more 
+than 2 GB, thanks to the low parameter count of the models.
+Table 3 details the complexity of the various models employed and summarizes the 
+dimension of input and output variables of this specific setup.
+The MultiVAE architectures have been trained with an Adam optimizer, with a learn -
+ing rate oscillating between 10−3 and 10−5 , according to a cyclic scheduler. The weight 
+decay of the regularization has been set to 10−4 , and the latent spaces of the autoencod -
+ers have been reduced to just 2 latent units. In a machine with a NVIDIA V100 gpu and 
+8 GB of RAM, the training times of the three architectures can vary from a few minutes 
+(one-dimensional VAE) to a few dozen (especially for the convolutional networks). The 
+actual numbers largely depend on the amount of data used, both in terms of sampling 
+frequency and number of hours collected.
+Table 3 Complexity of the architectures
+Model N parameters Size parameters Input shape Output shape
+VAE 5978 0.03 MB (11, ) (11, )
+ConvVAE 20183 0.22 MB (39, 50) (39, 50)
+LSTMVAE 50497 0.23 MB (1, 30) (1, 30)
+Health Index Regressor 117746 0.48 MB (192, ) (1 ,)
+Fault Classifier 566889 2.27 MB (100, ) (4, )
+
+--- PAGE 25 ---
+Page 25 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+Appendix B Bonfiglioli experiments
+A multitude of data was collected throughout the project, under different working con -
+ditions, for a range of apparatus and subject to different load cycles.
+As illustrated in Fig.  7, which depicts the Root-Mean-Square (RMS) of the signal for 
+some of the experiments, the dynamics exhibited by the system can be disparate. In 
+some cases, the vibrations seem to remain stable until the end of the device’s operational 
+life, while in others the consumption appears to be more gradual over time. In yet oth -
+ers, local oscillations are observed as a result of regime changes or maintenance work. 
+The pipeline developed and the models implemented were designed to guarantee opti -
+mal and balanced performance in most cases, ensuring solutions that were independent 
+of environmental conditions.
+Finally, in Table  4, some numerical results related to the prognosis experiments 
+obtained with the forecasting model described in Sect. “RUL estimation ” are reported. 
+The commissioner was satisfied with the results achieved as they guaranteed to raise 
+meaningful warnings, potentially enabling prompt maintenance that could have delayed 
+the breakup of the gearbox.
+Fig. 7 RMS of the Bonfiglioli experiments analyzed
+Table 4 Some results of Bonfiglioli experiments
+This table contains the results achieved with the RUL model for some of the Bonfiglioli experiments. The column ”RUL (true)” 
+contains the exact remaining life of the machine (a posteriori) when the warning was raised, while ”RUL (pred)” contains the 
+model’s exact prediction with the corresponding confidence interval (when the interval is half open we assume that the 
+upper extreme is higher than 30 days).
+Source Target Target 
+duration [h]
+First warning [h] Second warning [h]
+RUL (true) RUL (pred) RUL (true) RUL (pred)
+9 (coaxial) 14 (planetary) 150 30.53 45 [0, 95] 5.05 0 [0 ,0]
+9 (coaxial) 28 (angular) 280 17.53 70 [0, -] 2.01 0 [0, 0]
+9 (coaxial) 18 (coaxial) 350 126.09 45 [0, -] 54.71 0 [0, 0]
+33 (coaxial) 15 (angular) 550 47.81 0 [0, 95] 18.72 0 [0, 70]
+15 (angular) 11 (coaxial) 2200 396.21 382 [166, −] 278.17 0 [0, 22]
+
+--- PAGE 26 ---
+Page 26 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+Appendix C Ablation study
+As outlined in Sect. “Pipeline organization” , the proposed pipeline is characterized by a 
+large number of parameters, allowing for comprehensive user control over the entire 
+process. This includes decisions regarding feature extraction from signals, model train -
+ing configurations, and inference methods. A proper selection of these parameters is 
+essential to achieve optimal results and should therefore be carefully tuned using some 
+reference data.
+To better understand the contribution of each component of the structure an ablation 
+study is realized involving some of the fundamental parameters of the domain adapta -
+tion algorithm employed in the prognosis step:
+– w_adv: The balance coefficient in the adversarial loss, which regulates the degree of 
+knowledge transfer between source and target (w_adv=0 means no transfer).
+– feature_set: The set of high-level features generated by the multiVAE model (e.g., 
+reconstruction errors, latent space dispersion), which are processed through the 
+domain adaptation module to reconstruct the machine’s Health Index. Specifically:
+– Feature set 1 = Reconstruction errors
+– Feature set 2 = Reconstruction errors, input RMS
+– Feature set 3 = Reconstruction errors, latent space drift
+– Feature set 4 = Reconstruction errors, input RMS, latent space drift
+– Autoencoder channels: The level of autoencoders implemented within the multiVAE 
+model “High-level feature extraction ” , based either on 2D features (MFCC), 1d fea -
+tures (statistics) or time series (rolling mean).
+The setup analyzed consists of two Pronostia experiments: 1–7 as source and 2–6 as tar -
+get, and the graphical results are reported in Figs.  8, 9 and 10. For the prognosis step, 
+multiple metrics are considered to assess the accuracy of the predictions. As previously 
+Fig. 8 Ablation study on the balance coefficient of the adversarial loss, for a pair of Pronostia experiments
+
+--- PAGE 27 ---
+Page 27 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+discussed, regression error on the Health Index alone is not necessarily indicative of per-
+formance, given that linearity is merely an assumption. Empirical evidence suggests that 
+gearbox degradation is often nonlinear and influenced by dynamic factors and external 
+interventions.
+To address this problem, the reference metrics analyzed are based on the accuracy of 
+RUL values estimated by Prophet. One such metric, previously applied in the Bonfigl -
+ioli case study, measures the accuracy at the two warning thresholds triggered by the 
+pipeline, when the Health Index falls below 10% and 5% respectively (Tables  5, 7 and 9). 
+However, this measure will be significantly affected by the real timing of the warnings, 
+Fig. 9 Ablation study on features used by the domain adaptation algorithm, for a pair of Pronostia 
+experiments
+Fig. 10 Ablation study on the autoencoder channels used by the domain adaptation algorithm, for a pair of 
+Pronostia experiments
+
+--- PAGE 28 ---
+Page 28 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+without consideration of whether they were raised too early or too late. Consequently, 
+an additional metric is introduced, assessing accuracy at a fixed time before failure. 
+Table 5 Ablation study of the balance coefficient of the adversarial loss, for a pair of Pronostia 
+experiments
+The metric used is the prediction error at the warnings raised by the pipeline
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+w_adv First Warning, 10% [h] Second Warning, 5% [h]
+RUL (true) RUL (pred) RUL (err) RUL (true) RUL (pred) RUL (err)
+0.1 0.34 0.20 [0.03, 0.37] 0.14 0.31 0.17 [0, 0.34] 0.14
+1 0.34 0.23 [0.06, 0.39] 0.12 0.20 0.08 [0, 0.25] 0.12
+10 0.05 0.02 [0, 0.20] 0.03 0.04 0.01 [0, 0.19] 0.03
+100 0.07 0.26 [0.03, -] 0.14 0.03 0.22 [0, -] – 0.18
+Table 6 Ablation study of the balance coefficient of the adversarial loss, for a pair of Pronostia 
+experiments
+The metric used is the prediction error 30 min before the real system failure
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+w_adv RUL (true) RUL (pred) RUL (err)
+0.1 0.5 0.24 − 0.26
+1 0.5 0.27 − 0.23
+10 0.5 0.45 − 0.04
+100 0.5 0.64 0.14
+Table 7 Ablation study of the balance coefficient of the adversarial loss, for a pair of Pronostia 
+experiments
+The metric used is the prediction error at the warnings raised by the pipeline
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+Feature set First Warning, 10% [h] Second Warning, 5% [h]
+RUL (true) RUL (pred) RUL (err) RUL (true) RUL (pred) RUL (err)
+1 0.22 0.16 [0.03, 0.32] 0.06 0.03 0 [0, 0.12] 0.03
+2 0 0.49 [0.39, -] − 0.48 0 0 [0, -] 0
+3 0.26 0.07 [0, 0.33] 0.19 0.25 0.06 [0, 0.34] 0.19
+4 0.05 0.02 [0, 0.18] 0.03 0.04 0.01 [0, 0.17] 0.03
+Table 8 Ablation study of the balance coefficient of the adversarial loss, for a pair of Pronostia 
+experiments
+The metric used is the prediction error 30 min before the real system failure
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+Feature set RUL (true) RUL (pred) RUL (err)
+1 0.5 0.40 − 0.10
+2 0.5 0.94 0.44
+3 0.5 0.26 − 0.23
+4 0.5 0.45 ‑0.04
+
+--- PAGE 29 ---
+Page 29 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+Specifically, in the Pronostia case, the model’s prediction is evaluated at exactly half an 
+hour before breakage (Tables 6, 8 and 10).
+ 
+ 
+      
+The parameters analyzed here represent only a subset of the numerous tunable param-
+eters within the setup. The remaining parameters have been calibrated using a similar 
+methodology, focusing on local minimization of the presented metrics, while Bayesian 
+optimization is employed to determine the most favorable combination across all avail -
+able experiments. Naturally, the optimal configuration differs between the Pronostia and 
+Bonfiglioli case studies.
+By maintaining flexibility in the setup, users of this pipeline can leverage their domain 
+expertise and knowledge of system dynamics to achieve the most effective results.
+C.1 Alternative forecasting methods
+A similar comparison can be made regarding forecasting methods, specifically the algo -
+rithms used to extrapolate the point estimate of RUL from the partial trend of the Health 
+Index predicted by the model. Although the pipeline implements only Prophet, the fol -
+lowing study also evaluates alternative methods, besides those mentioned in Sect. “RUL 
+estimation”.
+The results of the analysis, reported in Figs.  11 and 12, are based on two pairs of 
+experiments, one from Pronostia and the second from Bonfiglioli. The parameters of 
+each algorithm have been optimized to ensure the highest regression quality across the 
+analyzed cases. To better illustrate the different behaviors of the methods implemented, 
+Table 9 Ablation study of the autoencoder channels used, for a pair of Pronostia experiments. 
+The metric used is the prediction error at the warnings raised by the pipeline. Missing values are 
+indicators of the non convergence of the prediction
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+AE Channels First Warning, 10% [h] Second Warning, 5% [h]
+RUL (true) RUL (pred) RUL (err) RUL (true) RUL (pred) RUL (err)
+Conv2D – – [–, –] – – – [–, –] –
+Conv2D + VAE – – [–, –] – – – [–, –] –
+Conv2D + LSTM 0.13 0.07 [0 ,0.17] 0.06 0.11 0.05 [0,0.15] 0.06
+Conv2D + VAE + LSTM 0.05 0.02 [0, 0.20] 0.03 0.04 0.01 [0,0.17] 0.03
+Table 10 Ablation study of the autoencoder channels used, for a pair of Pronostia experiments
+The metric used is the prediction error 30 min before the real system failure. Missing values are indicators of the non 
+convergence of the prediction
+The bold numbers within the tables highlight the row that exhibits the lowest error, indicating the optimal configuration 
+among those compared
+AE Channels RUL (true) RUL (pred) RUL (err)
+Conv2D 0.5 – –
+Conv2D + VAE 0.5 – –
+Conv2D + LSTM 0.5 0.37 − 0.13
+Conv2D + VAE + LSTM 0.5 0.45 − 0.05
+
+--- PAGE 30 ---
+Page 30 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+predictions are initiated when the Health Index returned by the model falls below 20%. 
+In the background, shown in transparency, the subsequent point predictions of the 
+model are also displayed, providing a reference against the actual behavior of the index 
+over the remaining duration of the experiment.
+ 
+Linear interpolation is generally too restrictive, even when applied locally (i.e., con -
+sidering only the most recent segment of the index), as the degradation process is 
+rarely linear. Prophet offers greater flexibility compared to ARIMA and is more robust 
+in handling complex seasonality, missing data, and non-stationary trends. Addition -
+ally, it requires less effort for hyperparameter tuning. LSTM performs poorly in this 
+context due to the limited number of available data points, which makes it challeng -
+ing to train a deep learning model effectively. However, it could be a viable alternative 
+when dealing with significantly longer Health Index series.
+The experiments within the industrial case study analyzed frequently exhibited 
+unstable dynamics and occasional maintenance interventions, and Prophet emerged 
+as the most adaptable solution through the encountered scenarios.
+Fig. 11 Comparison of RUL forecasting algorithms at 20% Health Index, for a pair of Pronostia experiments
+Fig. 12 Comparison of RUL forecasting algorithms at 20% Health Index, for a pair of Bonfiglioli experiments
+
+--- PAGE 31 ---
+Page 31 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+Abbreviations
+AI  Artificial intelligence
+PM  Predictive maintenance
+CM  Condition monitoring
+DA  Domain adaptation
+DSP  Digital Signal Processing
+MFCC  Mel Frequency Cepstral Coefficients
+multiVAE  Multiple Variational Autoencoder
+LSTM  Long short-term memory
+MQTT  Message Queuing Telemetry Transport
+MoPiDiP  MOdular real-time PIpeline for machinery DIagnosis and Prediction
+Acknowledgements
+These testing activities have been supported by Bonfiglioli SPA, within the financed project “AIoTBonfiglioli” n° 01/17, 
+funded by Trentino Sviluppo. The aim of the project was the creation of an Industrial IoT platform based on algorithms 
+that combine model based reasoning with artificial intelligence dedicated to the realization of Bonfiglioli IOT devices 
+aimed at enhancing the Bonfiglioli commercial offer. Furthermore, the tests were carried out in a test center designed 
+and built as part of this project at the Bonfiglioli site in Rovereto.
+Author contributions
+Conceptualization, M.C. and A.G.; methodology, M.P ., A.G. and P .S.; software, D.C and M.P; validation, M.P . and D.C.; formal 
+analysis, M.C.,P .S.; investigation, M.P .; resources, M.P . and D.C.; data curation, M.P and D.C; writing—original draft prepara-
+tion, M.P .; writing—review and editing, M.C., A.C., P .S. and M.C.; visualization, M.P and D.C; supervision, M.C., A.G and P .S.; 
+project administration, M.C.; funding acquisition, M.C. All authors have read and agreed to the published version of the 
+manuscript.
+Funding
+This research received no external funding.
+Data availability
+The data that support the findings of this study are the property of Bonfiglioli SPA [66], which supported the research. 
+Due to the proprietary nature of the data, they are not publicly available. Researchers who wish to access the data for 
+replication or further study should contact the company manager to discuss the possibility of access under appropriate 
+confidentiality agreements and conditions.
+Declarations
+Competing interests
+The authors declare no competing interests.
+Received: 25 September 2024   Accepted: 11 March 2025
+References
+ 1. Metje N, Chapman DN, Walton R, Sadeghioon AM, Ward M. Real time condition monitoring of buried water pipes. 
+Tunn Undergr Space Technol. 2012;28:315–20. https:// doi. org/ 10. 1016/j. tust. 2011. 11. 005.
+ 2. Zhao Y, Liu Z, Zhang H, Han Q, Liu Y, Wang X. On-line condition monitoring for rotor systems based on nonlinear 
+data-driven modelling and model frequency analysis. Nonlinear Dyn. 2024;112(7):5229–45. https:// doi. org/ 10. 1007/ 
+s11071- 024- 09290-8.
+ 3. Zöller M-A, Mauthe F, Zeiler P , Lindauer M, Huber MF. Automated machine learning for remaining useful life predic-
+tions. 2023.
+ 4. Raj A, Bosch J, Olsson HH, Wang TJ. Modelling data pipelines. In: 2020 46th Euromicro Conference on Software 
+Engineering and Advanced Applications (SEAA), 2020. pp. 13–20. https:// doi. org/ 10. 1109/ SEAA5 1224. 2020. 00014.
+ 5. Munappy AR, Bosch J, Olsson HH. Data pipeline management in practice: challenges and opportunities. In: Morisio 
+M, Torchiano M, Jedlitschka A, editors. Product-focused software process improvement. Cham: Springer; 2020. p. 
+168–84. https:// doi. org/ 10. 1007/ 978-3- 030- 64148-1_ 11.
+ 6. Olson RS, Bartley N, Urbanowicz RJ, Moore JH. Evaluation of a tree-based pipeline optimization tool for automating 
+data science. CoRR abs/1603.06212. arXiv: 1603. 06212. 2016.
+ 7. Olson RS, Moore JH. Identifying and harnessing the building blocks of machine learning pipelines for sensible 
+initialization of a data science automation tool. CoRR abs/1607.08878. arXiv: 1607. 08878. 2016.
+ 8. Gijsbers P , Vanschoren J, Olson RS. Layered TPOT: speeding up tree-based pipeline optimization. CoRR 
+abs/1801.06007. arXiv: 1801. 06007. 2018.
+ 9. Henschel L, Conjeti S, Estrada S, Diers K, Fischl B, Reuter M. Fastsurfer—a fast and accurate deep learning based 
+neuroimaging pipeline. NeuroImage. 2020;219: 117012. https:// doi. org/ 10. 1016/j. neuro image. 2020. 117012.
+ 10. Narayanan D, Phanishayee A, Shi K, Chen X, Zaharia M. Memory-efficient pipeline-parallel DNN training. CoRR 
+abs/2006.09503. arXiv: 2006. 09503. 2020.
+ 11. Folk M, Heber G, Koziol Q, Pourmal E, Robinson D. An overview of the HDF5 technology suite and its applications. In: 
+AD ’11. https:// api. seman ticsc holar. org/ Corpu sID: 15529 673. 2011. Accessed June 2023.
+ 12. Van Rossum G. The Python Library Reference, Release 3.8.2. Python Software Foundation. 2020.
+
+--- PAGE 32 ---
+Page 32 of 33Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 13. Pezoa F, Reutter JL, Suarez F, Ugarte M, Vrgoč D. Foundations of JSON schema. In: Proceedings of the 25th Interna-
+tional Conference on World Wide Web, International World Wide Web Conferences Steering Committee; 2016. pp. 
+263–73.
+ 14. Zhu J, Nostrand T, Spiegel C, Morton B. Survey of condition indicators for condition monitoring systems. In: PHM 
+2014 - Proceedings of the Annual Conference of the Prognostics and Health Management Society 2014;2014. pp. 
+635–47.
+ 15. Soualhi A, Hawwari Y, Medjaher K, Guy C, Razik H, Guillet F. PHM survey : Implementation of signal processing meth-
+ods for monitoring bearings and gearboxes. Int J Prognostics Health Mana 2018. https:// doi. org/ 10. 36001/ ijphm. 
+2018. v9i2. 2736
+ 16. Wang D, Tsui K-L, Miao Q. Prognostics and health management: a review of vibration based bearing and gear health 
+indicators. IEEE Access. 2018;6:665–76. https:// doi. org/ 10. 1109/ ACCESS. 2017. 27742 61.
+ 17. Jaber AA. Signal processing techniques for condition monitoring. Cham: Springer; 2017. p. 53–73. https:// doi. org/ 10. 
+1007/ 978-3- 319- 44932-6_3.
+ 18. Benkedjouh T, Chettibi T, Saadouni Y, Afroun M. Gearbox fault diagnosis based on mel-frequency cepstral coeffi-
+cients and support vector machine. In: Amine A, Mouhoub M, Mohamed OA, Djebbar B, editors. 6th IFIP Interna-
+tional Conference on Computational Intelligence and Its Applications (CIIA). Computational Intelligence and Its 
+Applications, Part 3: Machine Learning. vol. AICT-522. Oran: Springer International Publishing; 2018. pp. 220–31. 
+https:// doi. org/ 10. 1007/ 978-3- 319- 89743-1_ 20.
+ 19. Saxena M, Bannet OO, Gupta M, Rajoria RP . Bearing fault monitoring using cwt based vibration signature. Proced 
+Eng. 2016;144:234–41. https:// doi. org/ 10. 1016/j. proeng. 2016. 05. 029.
+ 20. Miao Y, Zhao M, Lin J. Improvement of kurtosis-guided-grams via Gini index for bearing fault feature identification. 
+Meas Sci Technol. 2017. https:// doi. org/ 10. 1088/ 1361- 6501/ aa8a57
+ 21. Abdul ZK, Al-Talabani AK. Mel frequency cepstral coefficient and its applications: a review. IEEE Access. 
+2022;10:122136–58. https:// doi. org/ 10. 1109/ ACCESS. 2022. 32234 44.
+ 22. Lin H-T, Lam TY, von Gadow K, Kershaw JA. Effects of nested plot designs on assessing stand attributes, species 
+diversity, and spatial forest structures. For Ecol Manag. 2020;457: 117658. https:// doi. org/ 10. 1016/j. foreco. 2019. 
+117658.
+ 23. Safizadeh M, Lakis A, Thomas M. Using short-time Fourier transform in machinery diagnosis. 2005;3.
+ 24. Vippala SR, Bhat S, Reddy AA. Condition monitoring of BLDC motor using short time Fourier transform. In: 2021 IEEE 
+Second International Conference on Control, Measurement and Instrumentation (CMI), 2021. pp. 110–5. https:// doi. 
+org/ 10. 1109/ CMI50 323. 2021. 93629 38.
+ 25. Han P , Ellefsen AL, Li G, Holmeset FT, Zhang H. Fault detection with LSTM-based variational autoencoder for mari-
+time components. IEEE Sens J. 2021;21(19):21903–12. https:// doi. org/ 10. 1109/ JSEN. 2021. 31052 26.
+ 26. Kim J, Kang H, Kang P . Time-series anomaly detection with stacked transformer representations and 1D convolu-
+tional network. Eng Appl Artif Intell. 2023;120: 105964. https:// doi. org/ 10. 1016/j. engap pai. 2023. 105964.
+ 27. Chebyshev Type II Fil Ters. 2001; Boston: Springer. pp. 155–76. https:// doi. org/ 10. 1007/0- 306- 48012-3_5.
+ 28. Talbi M. Introductory chapter: signal and image denoising. In: Talbi M, editor. Denoising. Rijeka: IntechOpen; 2023. 
+https:// doi. org/ 10. 5772/ intec hopen. 112689.
+ 29. Donoho DL. De-noising by soft-thresholding. IEEE Trans Inform Theor. 1995;41(3):613–27. https:// doi. org/ 10. 1109/ 
+18. 382009.
+ 30. Schafer RW. What is a savitzky-golay filter? [lecture notes]. IEEE Signal Process Mag. 2011;28(4):111–7. https:// doi. org/ 
+10. 1109/ MSP . 2011. 941097.
+ 31. Sokolovsky A, Hare D, Mehnen J. Cost-effective vibration analysis through data-backed pipeline optimisation. Sen-
+sors. 2021;21(19):6678. https:// doi. org/ 10. 3390/ s2119 6678.
+ 32. Juričić D, Kocare N, Boškoski P . On optimal threshold selection for condition monitoring. In: Chaari F, Zimroz R, Bar-
+telmus W, Haddar M, editors. Advances in condition monitoring of machinery in non-stationary operations. Cham: 
+Springer; 2016. p. 237–49.
+ 33. Straczkiewicz M, Barszcz T, Jablonski A. Detection and classification of alarm threshold violations in condition moni-
+toring systems working in highly varying operational conditions. J Phys Conf Ser. 2015;628(1): 012087. https:// doi. 
+org/ 10. 1088/ 1742- 6596/ 628/1/ 012087.
+ 34. Holly S, Heel R, Katic D, Schoeffl L, Stiftinger A, Holzner P , Kaufmann T, Haslhofer B, Schall D, Heitzinger C, Kemnitz J. 
+Autoencoder based anomaly detection and explained fault localization in industrial cooling systems. 2022.
+ 35. Zemouri R, Levesque M, Amyot N, Hudon C, Kokoko O. Deep variational autoencoder: an efficient tool for PHM 
+frameworks. 2020. pp. 235–40. https:// doi. org/ 10. 1109/ PHM- Besan con49 106. 2020. 00046.
+ 36. Tian R, Liboni L, Capretz M. Anomaly detection with convolutional autoencoder for predictive maintenance. In: 2022 
+9th International Conference on Soft Computing & Machine Intelligence (ISCMI), 2022. pp. 241–5. https:// doi. org/ 
+10. 1109/ ISCMI 56532. 2022. 10068 441.
+ 37. Chunkai Z, Chen Y. Time series anomaly detection with variational autoencoders. 2019.
+ 38. Schölkopf B, Williamson R, Smola A, Shawe-Taylor J, Platt J. Support vector method for novelty detection. Adv Neural 
+Inform Process Syst. 1999;12:582–8.
+ 39. Breunig M, Kröger P , Ng R, Sander J. Lof: Identifying density-based local outliers. 2000;29:93–104. https:// doi. org/ 10. 
+1145/ 342009. 335388.
+ 40. Liu FT, Ting KM, Zhou Z-H. Isolation forest. In: 2008 Eighth IEEE International Conference on Data Mining, 2008. pp. 
+413–22. https:// doi. org/ 10. 1109/ ICDM. 2008. 17.
+ 41. Hardin JS, Rocke DM. Outlier detection in the multiple cluster setting using the minimum covariance determinant 
+estimator. Comput Stat Data Anal. 2004;44:625–38.
+ 42. Zonoozi MHP , Seydi V. A survey on adversarial domain adaptation. Neural Process Lett. 2022. https:// doi. org/ 10. 
+1007/ s11063- 022- 10977-5.
+ 43. Taghiyarrenani Z, Nowaczyk S, Pashami S, Bouguelia M-R. Multi-domain adaptation for regression under conditional 
+distribution shift. Expert Syst Appl. 2023;224: 119907. https:// doi. org/ 10. 1016/j. eswa. 2023. 119907.
+
+--- PAGE 33 ---
+Page 33 of 33
+Pujatti et al. Journal of Big Data           (2025) 12:82 
+ 
+ 44. Evangeline SI, Darwin S, Raj EFI. A deep residual neural network model for synchronous motor fault diagnostics. 
+Appl Soft Comput. 2024;160: 111683. https:// doi. org/ 10. 1016/j. asoc. 2024. 111683.
+ 45. Zhong H, He D, Wei Z, Jin Z, Lao Z, Xiang Z, Shan S. A novel meta-learning network with adversarial domain-adap-
+tation and attention mechanism for cross-domain for train bearing fault diagnosis. Meas Sci Technol. 2024;35(12): 
+125109. https:// doi. org/ 10. 1088/ 1361- 6501/ ad73f9.
+ 46. Zhang W, Hao H, Zhang Y. State of charge prediction of lithium-ion batteries for electric aircraft with swin trans-
+former. IEEE/CAA J Autom Sin. 2024. https:// doi. org/ 10. 1109/ JAS. 2023. 124020.
+ 47. Li X, Yu S, Lei Y, Li N, Yang B. Dynamic vision-based machinery fault diagnosis with cross-modality feature alignment. 
+IEEE/CAA J Autom Sin. 2024;11(10):2068–81. https:// doi. org/ 10. 1109/ JAS. 2024. 124470.
+ 48. Li X, Zhang W, Li X, Hao H. Partial domain adaptation in remaining useful life prediction with incomplete target data. 
+IEEE/ASME Trans Mechatron. 2024;29(3):1903–13. https:// doi. org/ 10. 1109/ TMECH. 2023. 33255 38.
+ 49. Wang J, Hou W. DeepDA: deep domain adaptation toolkit. https:// github. com/ jindo ngwang/ trans ferle arning/ tree/ 
+master/ code/ DeepDA. Accessed Sept 2022.
+ 50. Ganin Y, Lempitsky V. Unsupervised domain adaptation by backpropagation. 2015.
+ 51. Yu C, Wang J, Chen Y, Huang M. Transfer learning with dynamic adversarial adaptation network. 2019.
+ 52. Tzeng E, Hoffman J, Zhang N, Saenko K, Darrell T. Deep domain confusion: Maximizing for domain invariance. CoRR 
+abs/1412.3474. arXiv: 1412. 3474. 2014.
+ 53. Sun B, Saenko K. Deep CORAL: correlation alignment for deep domain adaptation. CoRR abs/1607.01719. arXiv: 1607. 
+01719. 2016.
+ 54. Cui S, Wang S, Zhuo J, Li L, Huang Q, Tian Q. Towards discriminability and diversity: batch nuclear-norm maximiza-
+tion under label insufficient situations. CoRR abs/2003.12237. arXiv: 2003. 12237. 2020.
+ 55. Zhu Y, Zhuang F, Wang J, Ke G, Chen J, Bian J, Xiong H, He Q. Deep subdomain adaptation network for image clas-
+sification. IEEE Trans Neural Netw Learn Syst. 2021;32(4):1713–22. https:// doi. org/ 10. 1109/ TNNLS. 2020. 29889 28.
+ 56. Han T, Liu C, Wu R, Jiang D. Deep transfer learning with limited data for machinery fault diagnosis. Appl Soft Com-
+put. 2021;103: 107150. https:// doi. org/ 10. 1016/j. asoc. 2021. 107150.
+ 57. Shang R, Dong H, Wang C, Chen S, Sun T, Guan C. Imbalanced data augmentation for pipeline fault diagnosis: a 
+multi-generator switching adversarial network. Control Eng Pract. 2024;144: 105839. https:// doi. org/ 10. 1016/j. conen 
+gprac. 2023. 105839.
+ 58. Lu Q, Shen X, Wang X, Li M, Li J, Zhang M. Fault diagnosis of rolling bearing based on improved VMD and KNN. Math 
+Probl Eng. 2021;2021(1):2530315. https:// doi. org/ 10. 1155/ 2021/ 25303 15.
+ 59. Zhou T, Han T, Droguett EL. Towards trustworthy machine fault diagnosis: a probabilistic Bayesian deep learning 
+framework. Reliab Eng Syst Saf. 2022;224: 108525. https:// doi. org/ 10. 1016/j. ress. 2022. 108525.
+ 60. Cao X, Li P , Ming S. Remaining useful life prediction-based maintenance decision model for stochastic deterioration 
+equipment under data-driven. Sustainability. 2021. https:// doi. org/ 10. 3390/ su131 58548.
+ 61. Ferreira C, Gonçalves G. Remaining useful life prediction and challenges: a literature review on the use of machine 
+learning methods. J Manuf Syst. 2022;63:550–62. https:// doi. org/ 10. 1016/j. jmsy. 2022. 05. 010.
+ 62. Taylor S, Letham B. Forecasting at scale. Am Stat. 2017. https:// doi. org/ 10. 7287/ peerj. prepr ints. 3190v2.
+ 63. Yang J, Peng Y, Xie J, Wang P . Remaining useful life prediction method for bearings based on LSTM with uncertainty 
+quantification. Sensors. 2022;22:4549. https:// doi. org/ 10. 3390/ s2212 4549.
+ 64. Fattah J, Ezzine L, Aman Z, Moussami H, Lachhab A. Forecasting of demand using ARIMA model. Int J Eng Bus 
+Manag. 2018;10:184797901880867. https:// doi. org/ 10. 1177/ 18479 79018 808673.
+ 65. Apache Software Foundation: Hadoop. In: Technical report. https:// hadoop. apache. org. Accessed Mar 2024
+ 66. Bonfiglioli. https:// www. bonfi glioli. com. Accessed Aug 2024.
+ 67. Nectoux P , Gouriveau R, Medjaher K, Ramasso E, Chebel-Morello B, Zerhouni N, Varnier C. Pronostia: an experimental 
+platform for bearings accelerated degradation tests. 2012. pp. 1–8.
+ 68. iMX8 ARM 64 bit. https:// www. compu lab. com/ produ cts/ iot- gatew ays/ iot- gate- imx8- indus trial- arm- iot- gatew ay/# 
+specs. Accessed Mar 2024.
+Publisher’s Note
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+

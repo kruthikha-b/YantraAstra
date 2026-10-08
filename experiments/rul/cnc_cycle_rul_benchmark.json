@@ -1,0 +1,75 @@
+{
+  "dataset": "CNC_Milling",
+  "target": "CycleToFailure",
+  "target_unit": "cycles",
+  "target_type": "RUL_CYCLES",
+  "train_samples": 568,
+  "val_samples": 233,
+  "test_samples": 167,
+  "models": {
+    "Random_Forest": {
+      "validation_metrics": {
+        "mae": 39.0257,
+        "rmse": 51.4869,
+        "r2": -0.6015,
+        "median_ae": 27.8959,
+        "max_error": 107.4307,
+        "mape_percent": 70.64
+      },
+      "test_metrics": {
+        "mae": 13.1861,
+        "rmse": 18.5473,
+        "r2": 0.6775,
+        "median_ae": 9.0956,
+        "max_error": 60.827,
+        "mape_percent": 64.94
+      },
+      "training_time_seconds": 0.2192,
+      "inference_latency_ms": 0.0827,
+      "artifact_path": "ml/models/cnc_random_forest_cycle_v1.pkl"
+    },
+    "XGBoost": {
+      "validation_metrics": {
+        "mae": 39.3969,
+        "rmse": 51.7683,
+        "r2": -0.619,
+        "median_ae": 27.9954,
+        "max_error": 111.739,
+        "mape_percent": 67.47
+      },
+      "test_metrics": {
+        "mae": 13.0234,
+        "rmse": 18.0552,
+        "r2": 0.6944,
+        "median_ae": 9.4696,
+        "max_error": 58.0393,
+        "mape_percent": 65.06
+      },
+      "training_time_seconds": 0.424,
+      "inference_latency_ms": 0.0018,
+      "artifact_path": "ml/models/cnc_xgboost_cycle_v1.pkl"
+    },
+    "LightGBM": {
+      "validation_metrics": {
+        "mae": 40.2351,
+        "rmse": 53.3582,
+        "r2": -0.72,
+        "median_ae": 29.4899,
+        "max_error": 109.7623,
+        "mape_percent": 68.6
+      },
+      "test_metrics": {
+        "mae": 15.0989,
+        "rmse": 20.8561,
+        "r2": 0.5923,
+        "median_ae": 10.8289,
+        "max_error": 61.2241,
+        "mape_percent": 70.97
+      },
+      "training_time_seconds": 0.221,
+      "inference_latency_ms": 0.004,
+      "artifact_path": "ml/models/cnc_lightgbm_cycle_v1.pkl"
+    }
+  },
+  "best_model": "XGBoost"
+}

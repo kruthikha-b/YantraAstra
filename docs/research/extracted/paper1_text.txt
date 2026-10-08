@@ -1,0 +1,639 @@
+--- PAGE 1 ---
+Predictive Maintenance in Manufacturing Identify 
+Potential equipment failures in advance using IOT 
+Sensor data and Anomaly Detection 
+B POOJA 
+Assistant Professor, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India 
+poojareddybejjanki@gmail.com 
+ 
+P.TEJASWI 
+UG Student, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India 
+tejaswipasupula@gmail.com  
+ 
+ 
+ 
+K SHILPA 
+Assistant Professor, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India 
+shilpamtech555@gmail.com 
+ 
+K.VARUN 
+UG Student, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India 
+varunkottamla33@gmail.com 
+ 
+ 
+ 
+M DIVYA BHARATHI 
+Assistant Professor, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India, 
+divyabharathi.cse@cmrtc.ac.in 
+ 
+K. SAI KRISHNA 
+UG Student, Department of CSE 
+CMR Technical Campus  
+Hyderabad, Telangana, India 
+kalluri.saikrishna110@gmail.com   
+  
+Abstract— Predictive maintenance has emerged as a critical 
+enabler for smart manufacturing by reducing unplanned 
+downtime, operational losses, and safety risks associated with 
+unexpected equipment failures. With the proliferati on of IoT -
+enabled sensors, large volumes of high -frequency machine 
+condition data can be leveraged for intelligent fault diagnosis 
+and early failure prediction. This work presents 
+SmartMaintain, an IoT -driven predictive maintenance 
+framework that integrate s sensor-based data acquisition with 
+anomaly detection using advanced learning models. 
+Multivariate time-series data, including temperature, vibration, 
+torque, and pressure signals, are continuously collected from 
+manufacturing equipment and subjected to p reprocessing, 
+normalization, and feature learning. The framework employs 
+supervised learning and deep learning –based classifiers to 
+model normal operating behavior and identify deviations 
+indicative of impending faults. An alert mechanism is triggered 
+upon detection of anomalous patterns, enabling proactive 
+maintenance scheduling. Experimental validation on industrial 
+sensor datasets demonstrates that the XGBoost -based model 
+achieves superior predictive performance, attaining 98.2% 
+accuracy, 99.8% ROC -AUC, and an F1 -score of 95.7% on 
+unseen test data. The proposed approach significantly enhances 
+equipment reliability, reduces maintenance costs, and supports 
+data-driven decision -making, thereby contributing to 
+sustainable and intelligent manufacturing systems. 
+Keywords— Predictive maintenance, IoT sensors, anomaly 
+detection, machine learning, XGBoost, smart manufacturing, 
+condition monitoring, industrial analytics. 
+I. INTRODUCTION  
+Predictive maintenance is an important aspect of modern 
+manufacturing industry as it helps to reduce unplanned 
+downtime, reduce expenses and improve the overall reliability 
+of equipment. Traditional maintenance practices in industrial 
+settings are reactive or have a predetermined schedule.  This 
+implies that machines would become unresponsive, delays in 
+work would occur, and wastage of resources would take place. 
+Placing Internet of Things (IoT) sensors and smart data 
+processing have enabled keeping an eye on machines at all 
+times and in real time, recording such aspects as vibration, 
+temperature, pressure, and torque. To identify faults in highly 
+advanced hardware, as well as to predict possible failures in 
+time, these high-frequency data streams are where it all starts 
+[1]. This allows the maintenance teams to intervene before 
+large scale issues occur. 
+Machine learning techniques have contributed to the 
+further enhancement of predictive maintenance systems 
+capabilities. The anomaly detection algorithms are able to 
+identify changes by simulating the normal operation of a 
+machine that may indicate that a problem may occur. This will 
+inform you about the issues at hand as soon as possible and 
+provide you with any helpful data when planning the 
+maintenance [2]. It has been heavily used on such datasets of 
+IoT sensors to have very good predicti ons through boosting 
+algorithms such as XGBoost, neural network designs such as 
+Multi-Layer Perceptrons and ensemble designs such as 
+Random Forest(RF). These models may depict the operational 
+variables relationship in complex and nonlinear fashion, and 
+hence the possibility to locate even the minutest problems. 
+Cloud-based dashboards also enable you to view sensor 
+information and system health in real time providing repair 
+staff with the means to make quick, data-based decisions [3]. 
+Recent studies indicate that predictive maintenance 
+solutions can be applied in a big variety of industrial fields, 
+including electric machines, production, and chains of 
+environmental sensors. Such implementations have 
+demonstrated high returns in operating efficiency, optimal use 
+of resources, and as well as reducing the risks [4, 5, 6]. With 
+multi-class classification, smart systems can classify the 
+problems according to the particular fault types, such as 
+mechanical wear, overheating, or pressure change, which 
+enables maintenance professionals to do the right work [7, 8]. 
+The convergence of AI, ML and IoT in Industry 4.0 
+structures has enabled the realization of entirely automated 
+data-driven repair schemes. Such techniques reduce the 
+manual inspections, enhance safety and contribute to making 
+industrial operations more environmentally friendly [9, 10]. In 
+general, this work aims to produce a full -fledged predictive 
+maintenance system that monitors the well -being of 
+equipment continuously, finds issues during anomaly 
+detection, with the help of ML, and provides valuable 
+information. By so doing, the system is supposed to ensure 
+that equipment is more reliable, reduces unplanned downtime, 
+and optimizes the use of maintenance resources. This will 
+ultimately favour intelligent and effective manufacture.  
+2026 International Conference on Computing, Electronics & Communications Engineering (ICCECE) | 979-8-3195-1700-5/26/$31.00 ©2026 IEEE | DOI: 10.1109/ICCECE69715.2026.11493035
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+
+--- PAGE 2 ---
+II. RELATED WORK  
+The topic of predictive maintenance has received 
+significant coverage in the last few years with the increasing 
+number of companies employing smart manufacturing and 
+Industry 4.0 technologies. Hossan and Sultana [11] examined 
+the way AI may be applied in predictive maintenance. They 
+paid attention to the ways MLalgorithms can assist in 
+detecting early warning systems of equipment failure and 
+make the maintenance plans more effective. According to 
+their research,  AI-based approaches can enhance the 
+efficiency of operations, reduce the number of unplanned 
+downtimes, and increase the reliability of equipment in several 
+different industries. Bristy et al. [12] have proposed that in an 
+IoT-driven predictive maintenance system, real -time sensor 
+data could be used alongside interactive industrial monitoring 
+dashboards. The study reveals that monitoring such operative 
+characteristics as temperature, vibration and pressure can 
+assist in making intelligent decisions regardi ng preventative 
+maintenance. The authors emphasized the significance of 
+applying anomaly detection techniques to rank the states of 
+equipment and provide the teams that repair it with useful 
+information. 
+Aramide [13] considered the possibility of predictin g 
+network maintenance with the help of AI and anomaly 
+detection models. Most of the research was on networked 
+industrial systems where issues can be transferred to other 
+machines connected to them reducing overall productivity. It 
+was discovered that AI-based detection systems are capable of 
+detecting small and large problems, which reduces the danger 
+of inaccuracies beginning with one issue and propagating to 
+the rest. Peruthambi et al. [14] conducted a study that 
+considers big data predictive repair of In dustrial IoT (IIoT) 
+systems. The key aspect of their work was to demonstrate that 
+the combination of big sensor data and the state -of-the-art 
+MLmodels can make fault prediction significantly more 
+accurate, and the maintenance planning far easier. They 
+discussed the issues that arise when you attempt to operate 
+with high-frequency data as well as brainstormed on how they 
+can get real-time analytics to work in industry. 
+Parmar [15] provided the inclusion of the latest 
+advancements in the identification of pro blems in industrial 
+systems, and in particular, supervised and unsupervised 
+learning algorithms. This paper demonstrated the significance 
+of correct anomaly detection in ensuring that it is possible to 
+maintain the machine in proper working condition, rather than 
+have it fail unexpectedly, as well as to maximize the value of 
+the machines. Omol et al. [16] employed ML tools to identify 
+suspicious trends in smart grid IoT sensors. This demonstrates 
+that predictive maintenance methods are not only applicable 
+during manufacturing but can be applied also in other vital 
+infrastructures. The authors emphasized the significance of 
+the fact that system stability and reliability are ensured by 
+detection occurring at the appropriate moment. 
+Nsor [17] discussed how to u se real -time monitor 
+information and models to identify the issues to perform 
+predictive maintenance on engineering systems. It revealed 
+that part of the effort to reduce the costs and the downtime of 
+repairs is through the use of temporal data patterns an d 
+predictive modeling. Potharaj et al. [18] proposed a two-step 
+ML approach which will blend feature selection and the 
+classification to assist environmental sensor systems in 
+forecast maintenance and problem detection. The experiment 
+revealed that the model was able to process sensor data that 
+had many dimensions and was able to better the recognition. 
+In the article by Sivakumar et al. [19], the authors 
+discussed the use of data analytics and AI in predictive 
+maintenance of smart production. They dwelled on the way to 
+integrate information of a variety of sensors, predictive 
+algorithms, and industrial automation systems to make the 
+work run more efficiently. Dey and Sharma [20] discussed AI 
+and IoT based predictive maintenance. According to them, the 
+most appropriate approach to preventing the breakdown of 
+equipment and to ensure that industrial processes are running 
+smoothly was proactive scheduling, real-time monitoring, and 
+identifying outliers. These papers indicate that the application 
+of IoT-based sensor data and AI-based anomaly detection in 
+predictive maintenance is gaining popularity. This 
+demonstrates the significance of enhancing the industrial 
+reliability, operational efficiency as well as resource 
+optimization. 
+III. MATERIALS AND METHODS 
+The proposed system processes the data of IoT sensors and 
+state-of-the-art MLalgorithms to locate and categorize 
+potential failures of equipment. It also has a smart predictive 
+maintenance system of manufacturing settings. Under the 
+constant monitoring of the sensors with the help of IoT, the 
+system tracks more practical data of industrial machinery, 
+including temperature, pressure, vibration, and torque. With 
+the help of a combination of the RF, XGBoost and Neural 
+Network (MLPClassifier) models, this data are processed and 
+studied in order to discover outliers and correctly predict when 
+the problems are going to occur. The framework also 
+comprises of a real-time monitoring dashboard. It allows you 
+to view sensor readings, identify unusual patterns and also 
+send proactive maintenance messages so that you can fix the 
+issues before they become too bad. The system enhances 
+efficiency in maintenance, reduces unexpected downtimes, 
+and assists intelligent operations in the factory to make 
+decisions grounded on data [2123 26]. It achieves this through 
+incorporating multiclassification of anomalies and scalable 
+AI-driven analysis. This is an effective approach that is 
+flexible to perform forecast maintenance in Industry 4.0 
+environments.  
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+
+--- PAGE 3 ---
+ 
+Fig.1 System Architecture 
+Fig. 1 uses a ML workflow to predictive maintenance 
+using a dataset with 10,000 rows. The process includes 
+preprocessing, training RF, XGBoost, and Neural Network 
+models and review. This is aimed at detecting issues and 
+anticipating failures using sensor data.  
+A) Dataset Collection: 
+The data applied in this work consists of operational data 
+on industrial machining processes that also contains such 
+factors which are important to analyze the predictive 
+maintenance. It also displays air temperature (K), proce ss 
+temperature (K), spinning speed (rpm), Torque (Nm) and tool 
+wear (min), and the result with the type of the equipment 
+failure. In the dataset, the number of records is 10,000, 
+indicating various types of machines (M, L, and H) and 
+various operating situ ations. It is now possible to train and 
+test models of anomaly detection effectively. Sensors were 
+attached to the machinery using IoT to gather information. 
+This enabled the real time and high frequency monitoring of 
+the well-being of the machines. This d ataset is structured as 
+in figure 2, indicating key variables and features that will be 
+utilized as predictive maintenance models. It is a full 
+foundation of teaching the algorithms of RF, XGBoost, and 
+Neural Network to find and forecast problems with 
+equipment [24].  
+ 
+Fig. 2. Dataset 
+B) Pre-Processing: 
+Data preparation is an important part of making a 
+predictive maintenance system work because it ensures that 
+sensor data is accurate, consistent and usable. All too often 
+there is noise, missing values and inconsistencies in the raw 
+data set due to sensor errors, transmission delays or 
+operational problems. Initial data cleansing is performed to 
+fix these issues. This includes finding and handling missing 
+values, getting rid of duplicate records and fixing errors in the 
+data. Statistical methods such as mean, median or 
+interpolation are often used to fill in missing numbers so that 
+the data set remains accurate without any bias. Outlier 
+detection can also be used to find sensor readings that are not 
+normal and can distort model training. To find extreme 
+numbers and, if necessary, get rid of or replace them, methods 
+such as the interquartile range (IQR) method or Z -score 
+analysis are used. 
+Normalization and scaling are used to ensure that all 
+features are added equally to the learning algorithm after the 
+data is cleaned. Models using distance or gradient may not 
+work well when parameters such as temperature, torque and 
+rotation speed have different values and units. Min -max 
+scaling, also known as standardization, transforms functions 
+into more uniform bands. This improves convergence during 
+model training. Categorical variables, such as machine type, 
+are converted to numbers that can be used by ML methods by 
+encoding them using one-hot encoding or label encoding.  
+Feature engineering is also done to improve the data set 
+in making predictions. To find temporal trends and 
+operational dependencies, derived functions are created, such 
+as rolling averages, rates of change and interaction terms 
+between sensor da ta. These designed features help ML 
+models like RF, XGBoost and Neural Networks to detect 
+small problems that mean something bad is about to happen. 
+The dataset is also checked for multicollinearity, and features 
+that are redundant or highly correlated are removed to make 
+the model easier to understand and work better.  
+Overall, these steps produce a high -quality, structured data 
+set that can accurately detect anomalies and model preventive 
+maintenance. This data set is the basis for robust and reliable 
+industrial AI applications. 
+C) Train & Test: 
+After preprocessing, the data set is divided into training 
+and test groups so that a model can be built and tested. 
+Training sets are used to adapt predictive maintenance 
+models, so that they can learn from sensor data what patterns 
+and connections mean for normal operation and what errors 
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+
+--- PAGE 4 ---
+may occur. The test set is kept separate from the training data 
+and is used to test how well the model can apply what it has 
+learned to new data. This ensures that the patterns it  learns 
+are robust and not too dependent on the training samples. This 
+part makes it possible to get a good impression of how well 
+prediction systems work in real life by simulating the process 
+of finding anomalies in new machine data during industrial 
+operations.  
+D) Algorithms: 
+RF is a type of ensemble learning that uses decision trees 
+to make predictions more accurate and keep overfitting under 
+control. During training, it creates many different DTs, each 
+learned on a different random subset of the datas et using 
+feature bagging. For classification tasks, it uses majority 
+voting to combine the results, and for regression tasks, it uses 
+averaging. Compared to a simple DT, this method reduces 
+variability and makes the model more stable when dealing 
+with noisy data. RF is widely used in industrial predictive 
+maintenance to visualize sensor values, detect strange 
+behavior and predict when equipment is failing. It works well 
+with complex data sets such as temperature, vibration, torque, 
+and rotational speed from manufacturing machines because it 
+can handle high-dimensional data, handle missing values, and 
+provide feature ranking. RF uses multiple trees to capture 
+non-linear relationships between variables. This allows small 
+changes in operating patterns to be det ected, enabling smart 
+manufacturing environments to make proactive decisions and 
+schedule maintenance. 
+The Gini Equation given below: 
+𝐺𝑖𝑛𝑖 = 1 − ∑(𝑃𝑖)2
+𝐶
+𝑖=1
+                                       (1) 
+Extreme Gradient Boosting, or XGBoost, is a highly 
+scalable and effective approach for implementing gradient 
+boosting machines. It integrates several feeble learners to 
+develop a robust predictive model. It iteratively constructs 
+decision trees, with each new tree concentrating on correcting 
+the errors of its predecessors. This is done by using gradient 
+descent to find the best solution for an objective function. To 
+prevent overfitting and improve generalization, 
+regularization methods such as L1 and L2 penalties are used. 
+XGBoost works very well with struc tured, tabular data, 
+which means it can be used to visualize IoT sensor readings 
+in industrial systems. It finds complex patterns and links 
+between many behavioral factors such as speed, torque, 
+pressure and temperature. By capturing subtle anomalies and 
+deviations in machinery behavior, XGBoost provides early 
+warnings for potential failures. Its computational efficiency, 
+parallel processing capability, and high accuracy make it a 
+preferred choice for predictive maintenance applications 
+where timely detection of abnormal conditions is critical to 
+reducing unplanned downtime and optimizing maintenance 
+scheduling. 
+The equation below represents XGBoost’s final ensemble 
+prediction model. 
+𝑦̂𝑖 = 𝜎 (∑ 𝑓𝑘(𝑥𝑖)
+𝐾
+𝑘=1
+) , 𝑓𝑘 ∈ 𝐹                                (2) 
+Neural networks are computational models inspired by 
+the human brain, consisting of interconnected layers of 
+neurons that utilize weighted connections and activation 
+functions to convert inputs into significant outputs. Through 
+the adjustment of connection weights vi a optimization 
+techniques like backpropagation during training, they can 
+discern intricate, nonlinear relationships between features 
+and target variables. In industrial maintenance, neural 
+networks [2527] analyze data from various sensors, including 
+temperature, torque, vibration, and pressure, to identify 
+abnormal trends that may indicate impending equipment 
+failure. Because they can easily extract and combine features 
+from raw data, they can find small problems that more 
+traditional statistical models mig ht miss. Neural networks 
+help predictive maintenance by showing how complex 
+dependencies between operational factors can help in early 
+warnings for preventive actions. In addition, they can react to 
+changes in the way machines work over time , enabling 
+continuous monitoring and improving overall equipment 
+reliability in manufacturing environments. 
+𝑦̂ = 𝑓(𝑊𝐿𝑓(𝑊𝐿−1 ∙ ∙ ∙ 𝑓(𝑊1𝑋 + 𝑏1) + 𝑏(𝐿−1)) + 𝑏𝐿) (3) 
+IV. EXPERIMENTAL RESULTS 
+Accuracy: It is a measure of how common the right counts of 
+the system when contrasting the expected result with the 
+actual outcome in all the cases that the system had been 
+tested. 
+𝐴𝑐𝑐𝑢𝑟𝑎𝑐𝑦 = TP + TN
+TP + FP + TN + FN (4) 
+F1-Score: Under normal conditions when the system is 
+utilized, the F1-Score indicates how well it can locate actual 
+problems and how it can avoid artificial alarm. 
+𝐹1 𝑆𝑐𝑜𝑟𝑒 = 2 ∗ 𝑅𝑒𝑐𝑎𝑙𝑙 X 𝑃𝑟𝑒𝑐𝑖𝑠𝑖𝑜𝑛
+𝑅𝑒𝑐𝑎𝑙𝑙 + 𝑃𝑟𝑒𝑐𝑖𝑠𝑖𝑜𝑛 ∗ 100(5) 
+Table.1 Performance Evaluation Table  – Train 
+Model Accuracy ROC 
+Score 
+F1 Score 
+Random Forest 0.969 0.996 0.932 
+XGBoost 0.980 0.997 0.955 
+Neural Network 0.846 0.855 0.631 
+Table.1 presents the Performance Evaluation – Train, 
+showing XGBoost achieved highest accuracy and F1-score. 
+Table. 2 Performance Evaluation table – Test 
+Model Accuracy ROC Score F1 Score 
+Random Forest 0.978 0.997 0.948 
+XGBoost 0.982 0.998 0.957 
+Neural Network 0.848 0.862 0.627 
+Table.2 presents the Performance Evaluation – Test, 
+highlighting XGBoost as the top-performing model.  
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+
+--- PAGE 5 ---
+ 
+Fig. 3. Comparison Graph - Train 
+Fig. 3 compares the training performance of RF, XGBoost, 
+and Neural Network models. 
+ 
+Fig. 4. Comparison Graph - Test 
+Fig. 4 compares test performance metrics across RF, 
+XGBoost, and Neural Network ML models. 
+ 
+Fig. 5. Predicted Results – Failure 
+Fig. 5 displays the prediction console interface for real-time 
+machine failure risk assessment and monitoring. 
+ 
+Fig.6 confusion matrices  
+This image displays six confusion matrices comparing the 
+performance of RF, XGBoost, and Neural Network models 
+on validation and test datasets for predicting machine failures 
+and non-failures. 
+ 
+Fig. 7. Bar Chart 
+This bar chart illustrates the frequency of various failure 
+types, showing a high volume of "No Failure" cases 
+compared to specific technical issues. 
+V. CONCLUSION 
+The use of sensor-driven predictive maintenance systems 
+shows great potential to change the way manufacturing 
+operations work by quickly detecting problems with 
+equipment and cutting down on unplanned downtime. IoT -
+enabled sensors continuously monitor important operational 
+factors such as temperature, v ibration, torque and pressure. 
+This gives the system a lot of information about how good 
+and healthy the machinery is. Advanced learning techniques, 
+particularly the XGBoost model, effectively analyzed the 
+collected data, identifying patterns indicative of  potential 
+failures with high precision. Experimental evaluation 
+confirms that the XGBoost classifier achieves 98.2% 
+accuracy, 99.8% ROC-AUC, and an F1-score of 95.7% , 
+highlighting its superior predictive capability in real -world 
+industrial settings. The i ntelligent alert mechanism ensures 
+maintenance teams receive timely notifications, allowing 
+Proactive actions that prevent breakdowns before they occur 
+increase efficiency and make the workplace safer. Overall, 
+combining IoT data collection with algorithms  to detect 
+outliers creates a robust, scalable and data -driven way to 
+maintain equipment. The results affirm that leveraging DL 
+techniques for predictive maintenance can substantially 
+optimize resource utilization, reduce maintenance costs, and 
+support the  adoption of sustainable, smart manufacturing 
+practices. 
+Future enhancements of the predictive maintenance 
+framework can focus on broadening sensor integration to 
+capture more comprehensive machine health information. 
+Incorporating additional sensor types [28], such as acoustic, 
+infrared, and current sensors, would provide richer datasets 
+to detect subtle anomalies and early signs of wear or 
+malfunction. Implementing real -time streaming analytics 
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+Random
+Forest
+XGBoost Neural
+Network
+Accuracy
+ROC Score
+F1 Score
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+Random
+Forest
+XGBoost Neural
+Network
+Accuracy
+ROC Score
+F1 Score
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+
+--- PAGE 6 ---
+combined with edge computing can significantly reduce 
+latency in data processing, enabling faster detection of 
+abnormal patterns and timely intervention. Adaptive learning 
+techniques, including transfer learning and online learning, 
+could improve model generalization across different 
+machinery types, operational cond itions, and environments, 
+allowing the system to remain effective despite changing 
+production setups. Integration with ERP systems and digital 
+twin technology can further enhance predictive maintenance 
+by aligning sensor data with operational workflows, 
+optimizing maintenance schedules, and enabling simulation-
+based decision -making. Collectively, these enhancements 
+would support fully autonomous, intelligent, and scalable 
+maintenance operations, increasing efficiency, reducing 
+downtime, and improving overal l manufacturing 
+sustainability. 
+REFERENCES 
+[1] Mohammed, N. A., Abdulateef, O. F., & Hamad, A. H. (2023). An IoT 
+and Machine Learning -Based Predictive Maintenance System for 
+Electrical Motors. Journal Européen des Systèmes Automatisés , 56(4), 
+651-656. 
+[2] Sethi, S. (2023). Predictive Maintenance in IoT Environments Using 
+Machine Learning: Opportunities, Challenges, and Innovations. 
+International Journal of Research in Management & Pharmacy 
+Science (IJIRMPS), 11(4), 1-10. 
+[3] Arasu Malaiyappan, J. N., Krishnamoorthy, G., & Jangoan, S. (2024). 
+Predictive Maintenance using Machine Learning in Industrial IoT. 
+International Journal of Innovative Science and Research Technology 
+(IJISRT), 9(3), 1909-1913. 
+[4] Narkarunai Arasu Malaiyappan, J., Krishnamoorthy, G., & Jangoan, S. 
+(2024). (PDF) Predictive Maintenance using Machine Learning in 
+Industrial IoT.ResearchGate. 
+[5] Arasu, J. N., & Jangoan, S. (2025). Leveraging predictive maintenance 
+with machine learning and IoT for operational efficien cy across 
+industries. International Journal of Science and Research Archive , 
+15(01), 1892-1910. 
+[6] Potharaju, S., Tirandasu, R. K., Tambe, S. N., Jadhav, D. B., Kumar, 
+D. A., & Amiripalli, S. S. (2025). A two -step machine learning 
+approach for predictive main tenance and anomaly detection in 
+environmental sensor systems. MethodsX, 14, 103181. 
+[7] Dhinakaran, D., Edwin Raja, S., Velselvi, R., & Purushotham, N. 
+(2025). Intelligent IoT -Driven Advanced Predictive Maintenance 
+System for Industrial Applications.  SN Computer Science, 6(2), 151. 
+[8] Patel, P., & Patel, R. (2025). Enhancing Manufacturing with AI, IOT, 
+and Machine Learning: A Focus on Predictive Maintenance.  
+[9] Sakthi, P., Abinaya, T., Anusha, L., & Harsela, S. (2025, March). 
+Predictive Maintenance Using AI in Manufacturing Industry. In  2025 
+International Conference on Advanced Computing Technologies 
+(ICoACT) (pp. 1-7). IEEE. 
+[10] Rakholia, R., Suárez -Cetrulo, A. L., Singh, M., & Carbajo, R. S. 
+(2025). Integrating AI and IoT for predictive maintenance in Industry 
+4.0 manufacturing environments: A practical 
+approach. Information, 16(9), 737. 
+[11] Hossan, M. Z., & Sultana, T. (2025). AI for Predictive Maintenance in 
+Smart Manufacturing.  SAMRIDDHI: A Journal of Physical Sciences, 
+Engineering and Technology , 17(03), 25-33. 
+[12] Bristy, I. J., Tabassum, M., Islam, M. I., & Hasan, M. N. (2025). IoT -
+driven predictive maintenance dashboards in industrial 
+operations. Saudi Journal of Engineering and Technology 
+(SJEAT), 10(9), 457-466. 
+[13] Aramide, O. O. (2025). Predictive Network Maintenance and Anomaly 
+Detection with AI. International Journal of Technology, Management 
+and Humanities, 11(02), 1-11. 
+[14] Peruthambi, V., Pandiri, L., Kaulwar, P. K., Koppolu, H. K. R., 
+Adusupalli, B., & Pamisetty, A. (2025). Big Data -Driven Predictive 
+Maintenance for  Industrial IoT (IIoT) Systems.  Metallurgical and 
+Materials Engineering, 31(3), 21-30. 
+[15] Parmar, T. (2025). Recent Advancements in Anomaly Detection for 
+Manufacturing Systems.  International Scientific Journal of 
+Engineering and Management , 4(01), 10-55041. 
+[16] Omol, E., Mburu, L., & Onyango, D. (2024). Anomaly detection in IoT 
+sensor data using machine learning techniques for predictive 
+maintenance in smart grids.  International Journal of Science, 
+Technology & Management , 5(1), 201-210. 
+[17] Nsor, M. (2024). Predictiv e maintenance using machine learning for 
+engineering systems through real -time sensor data and anomaly 
+detection models. Int J Res Publ Rev, 5(10), 5167-83. 
+[18] Potharaju, S., Tirandasu, R. K., Tambe, S. N., Jadhav, D. B., Kumar, 
+D. A., & Amiripalli, S. S. (20 25). A two -step machine learning 
+approach for predictive maintenance and anomaly detection in 
+environmental sensor systems. MethodsX, 14, 103181. 
+[19] Sivakumar, M., Maranco, M., & Krishnaraj, N. (2024). Data analytics 
+and artificial intelligence for predictive maintenance in manufacturing. 
+In Data Analytics and Artificial Intelligence for Predictive 
+Maintenance in Smart Manufacturing (pp. 29 -55). CRC Press. 
+[20] Dey, S., & Sharma, P. (2024). Predictive Maintenance for Smart 
+Manufacturing: An AI and IoT -Based Approach. Library of Progress -
+Library Science, Information Technology & Computer, 44(3).  
+[21] Patel, P., & Patel, R. (2025). Enhancing Manufacturing with AI, IOT, 
+and Machine Learning: A Focus on Predictive Maintenance.  
+[22] Maguluri, L. P., Suganthi, D., Dhote, G. M., Kapila, D., Jadhav, M. M., 
+& Neelima, S. (2024). AI -enhanced predictive maintenance in hybrid 
+roll-to-roll manufacturing integrating multi -sensor data and self -
+supervised learning.  The International Journal of Advanced 
+Manufacturing Technology , 1-10. 
+[23] Rakholia, R., Suárez -Cetrulo, A. L., Singh, M., & Carbajo, R. S. 
+(2025). Integrating AI and IoT for predictive maintenance in Industry 
+4.0 manufacturing environments: A practical 
+approach. Information, 16(9), 737. 
+[24] Haque, R., Bajwa, A., Siddiqui, N. A., & Ahmed, I.  (2024). Predictive 
+Maintenance In Industrial Automation: A Systematic Review Of IOT 
+Sensor Technologies And AI Algorithms.  American Journal of 
+Interdisciplinary Studies , 5(01), 01-30. 
+[25] Aramide, O. O. (2025). Predictive Network Maintenance and Anomaly 
+Detection with AI. International Journal of Technology, Management 
+and Humanities, 11(02), 1-11. 
+[26] A.P. Jawalkar, S.K. Kumar, R. Deshmukh, P. Mounika, and H.T. 
+Manohara, “Fault Detection and Diagnosis in Automotive Control 
+Systems using Machine Learning,” International Conference on 
+Evolutionary Algorithms and Soft Computing Techniques (EASCT) , 
+2023. EID: 2-s2.0-85187288051 
+[27] M. Madhukar, S. Boosi, Z.A. Adhoni, K.A. Bhaskar, and A.V. Naik, 
+“A Machine Learning Based Methodology for Fault Diagnosis in 
+Rotating Machine s,” IEEE International Conference on Integrated 
+Circuits and Communication Systems (ICICACS) , 2023. EID: 2 -s2.0-
+85158122082. 
+[28] M.S. Sundar Rajan, T. Weldcherkos, S.A. Khan, M.A. Baig, and C.A. 
+Reddy, “Integration of IoT and Control Systems for Industry 4.0 
+Applications,” AIP Conference Proceedings , II International Scientific 
+Conference “Industrial and Civil Construction 2022,” 2023. DOI: 
+10.1063/5.0125703. 
+Authorized licensed use limited to: VNR Vignana Jyothi Inst of Eng & Tech. Downloaded on October 06,2026 at 04:56:48 UTC from IEEE Xplore.  Restrictions apply. 
+

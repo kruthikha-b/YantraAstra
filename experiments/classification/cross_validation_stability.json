@@ -1,0 +1,62 @@
+{
+  "KNN": {
+    "f1_mean": 0.4455,
+    "f1_std": 0.0622,
+    "pr_auc_mean": 0.5449,
+    "pr_auc_std": 0.032,
+    "recall_mean": 0.3128,
+    "recall_std": 0.0552,
+    "roc_auc_mean": 0.8467,
+    "roc_auc_std": 0.0177
+  },
+  "SVM": {
+    "f1_mean": 0.4684,
+    "f1_std": 0.0399,
+    "pr_auc_mean": 0.6544,
+    "pr_auc_std": 0.0366,
+    "recall_mean": 0.8395,
+    "recall_std": 0.0515,
+    "roc_auc_mean": 0.9481,
+    "roc_auc_std": 0.0135
+  },
+  "Decision_Tree": {
+    "f1_mean": 0.5211,
+    "f1_std": 0.032,
+    "pr_auc_mean": 0.7653,
+    "pr_auc_std": 0.0428,
+    "recall_mean": 0.8525,
+    "recall_std": 0.0495,
+    "roc_auc_mean": 0.9063,
+    "roc_auc_std": 0.0231
+  },
+  "Random_Forest": {
+    "f1_mean": 0.8338,
+    "f1_std": 0.0316,
+    "pr_auc_mean": 0.8751,
+    "pr_auc_std": 0.0375,
+    "recall_mean": 0.7554,
+    "recall_std": 0.0506,
+    "roc_auc_mean": 0.9789,
+    "roc_auc_std": 0.0101
+  },
+  "XGBoost": {
+    "f1_mean": 0.7867,
+    "f1_std": 0.0244,
+    "pr_auc_mean": 0.8471,
+    "pr_auc_std": 0.0401,
+    "recall_mean": 0.8099,
+    "recall_std": 0.0541,
+    "roc_auc_mean": 0.9767,
+    "roc_auc_std": 0.011
+  },
+  "LightGBM": {
+    "f1_mean": 0.7998,
+    "f1_std": 0.0402,
+    "pr_auc_mean": 0.8695,
+    "pr_auc_std": 0.0389,
+    "recall_mean": 0.831,
+    "recall_std": 0.0364,
+    "roc_auc_mean": 0.9756,
+    "roc_auc_std": 0.0157
+  }
+}
