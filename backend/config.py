@@ -10,9 +10,16 @@ from typing import Optional
 
 
 def _normalize_db_url(url: Optional[str]) -> Optional[str]:
-    if url and url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql://", 1)
-    return url
+    """Normalize PostgreSQL URLs to explicitly use the installed psycopg2 driver."""
+    if not url:
+        return None
+    cleaned = url.strip()
+    if not cleaned:
+        return None
+    for prefix in ("postgres://", "postgresql://", "postgresql+psycopg://"):
+        if cleaned.startswith(prefix):
+            return "postgresql+psycopg2://" + cleaned[len(prefix):]
+    return cleaned
 
 
 class BaseConfig:
@@ -35,8 +42,7 @@ class DevelopmentConfig(BaseConfig):
     """Development configuration using local SQLite database."""
     DEBUG = True
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
         f"sqlite:///{os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'yantraastra_dev.db'))}"
     )
 
@@ -45,7 +51,7 @@ class TestingConfig(BaseConfig):
     """Testing configuration using an in-memory SQLite database."""
     DEBUG = False
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("TEST_DATABASE_URL")) or "sqlite:///:memory:"
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(seconds=3600)
 
 
@@ -53,6 +59,7 @@ class ProductionConfig(BaseConfig):
     """Production configuration supporting PostgreSQL (DATABASE_URL) or local SQLite fallback."""
     DEBUG = False
     TESTING = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
         f"sqlite:///{os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'yantraastra_prod.db'))}"
     )

@@ -270,3 +270,50 @@ def test_14_role_authorization_enforced(client, app, test_setup):
     assert res.status_code == 403
     data = res.get_json()
     assert data["error"]["code"] == "FORBIDDEN"
+
+
+def test_15_postgres_url_normalization_uses_psycopg2():
+    """Test 15: Render/Postgres URLs normalize cleanly to postgresql+psycopg2://."""
+    from sqlalchemy import create_engine
+    from backend.config import _normalize_db_url
+
+    render_url = "postgresql://yantra_user:secret@dpg-123.oregon-postgres.render.com:5432/yantra_db"
+    heroku_url = "postgres://yantra_user:secret@host:5432/yantra_db"
+    psycopg3_url = "postgresql+psycopg://yantra_user:secret@host:5432/yantra_db"
+    psycopg2_url = "postgresql+psycopg2://yantra_user:secret@host:5432/yantra_db"
+    sqlite_url = "sqlite:///yantraastra_dev.db"
+
+    assert _normalize_db_url(render_url) == psycopg2_url.replace("host:5432/yantra_db", "dpg-123.oregon-postgres.render.com:5432/yantra_db")
+    assert _normalize_db_url(f"  {heroku_url}  ") == psycopg2_url
+    assert _normalize_db_url(psycopg3_url) == psycopg2_url
+    assert _normalize_db_url(psycopg2_url) == psycopg2_url
+    assert _normalize_db_url(sqlite_url) == sqlite_url
+    assert _normalize_db_url("") is None
+    assert _normalize_db_url(None) is None
+
+    engine = create_engine(_normalize_db_url(render_url))
+    assert engine.dialect.name == "postgresql"
+    assert engine.dialect.driver == "psycopg2"
+    engine.dispose()
+
+
+def test_16_production_app_engine_initializes_psycopg2(monkeypatch):
+    """Test 16: Flask app factory configures SQLAlchemy with psycopg2 for Render DATABASE_URL."""
+    from flask import Flask
+    from flask_sqlalchemy import SQLAlchemy
+    from backend.config import _normalize_db_url, ProductionConfig
+
+    render_url = "postgresql://yantra_user:secret@dpg-xyz.render.com:5432/yantraastra"
+    monkeypatch.setenv("DATABASE_URL", render_url)
+
+    app = Flask(__name__)
+    app.config.from_object(ProductionConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = _normalize_db_url(render_url)
+
+    test_db = SQLAlchemy()
+    test_db.init_app(app)
+    with app.app_context():
+        assert test_db.engine.dialect.name == "postgresql"
+        assert test_db.engine.dialect.driver == "psycopg2"
+        assert test_db.engine.url.drivername == "postgresql+psycopg2"
+        test_db.engine.dispose()
