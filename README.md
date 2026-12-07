@@ -212,11 +212,6 @@ The deployment architecture includes:
 - Remaining Useful Life (RUL) estimation.
 - Maintenance scheduling optimization.
 
-## Author
-
-**Kruthikha Reddy B**
-
-Computer Science and Engineering (Data Science)
 
 [GitHub](https://github.com/kruthikha-b)
 
