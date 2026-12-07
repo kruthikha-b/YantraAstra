@@ -20,17 +20,21 @@ class AlertService:
         alert_state: Optional[str] = None,
         status: Optional[str] = None,
         severity: Optional[str] = None,
+        company_id: Optional[int] = None,
     ):
-        """Constructs query for alerts with filtering."""
+        """Constructs query for alerts with tenant filtering."""
+        from backend.models.auth import Plant
         query = Alert.query
+        if company_id is not None:
+            query = query.join(Machine, Alert.machine_id == Machine.machine_id).join(Plant, Machine.plant_id == Plant.id).filter(Plant.company_id == company_id)
         if machine_id:
-            query = query.filter_by(machine_id=machine_id)
+            query = query.filter(Alert.machine_id == machine_id)
         if alert_state:
-            query = query.filter_by(alert_state=alert_state)
+            query = query.filter(Alert.alert_state == alert_state)
         if status:
-            query = query.filter_by(status=status)
+            query = query.filter(Alert.status == status)
         if severity:
-            query = query.filter_by(severity=severity)
+            query = query.filter(Alert.severity == severity)
         return query.order_by(Alert.created_at.desc())
 
     @staticmethod

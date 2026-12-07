@@ -97,6 +97,8 @@ class User(db.Model):
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     full_name = db.Column(db.String(255), nullable=False)
+    phone_number = db.Column(db.String(50), nullable=True)
+    notification_preferences = db.Column(db.JSON, nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -118,8 +120,11 @@ class User(db.Model):
         return {
             "id": self.id,
             "company_id": self.company_id,
+            "company_name": self.company.name if self.company else None,
             "email": self.email,
             "full_name": self.full_name,
+            "phone_number": self.phone_number,
+            "notification_preferences": self.notification_preferences,
             "role": self.role.name if self.role else None,
             "is_active": self.is_active,
             "assigned_plant_ids": [p.id for p in self.assigned_plants],

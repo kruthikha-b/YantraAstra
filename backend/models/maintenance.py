@@ -99,7 +99,7 @@ class Alert(db.Model):
     previous_state = db.Column(db.String(50), nullable=True)
     severity = db.Column(db.String(50), nullable=False, index=True)  # INFO, WARNING, CRITICAL, EMERGENCY
     safe_window_remaining = db.Column(db.Float, nullable=True)
-    calibrated_risk = db.Column(db.Float, nullable=False)
+    calibrated_risk = db.Column(db.Float, nullable=True)
     unit = db.Column(db.String(20), nullable=True)
     delivery_channels = db.Column(db.JSON, nullable=False)
     message = db.Column(db.Text, nullable=False)
@@ -114,17 +114,61 @@ class Alert(db.Model):
     notifications = db.relationship("Notification", backref="alert", cascade="all, delete-orphan", lazy="dynamic")
 
     def to_dict(self):
+        machine_obj = getattr(self, "machine", None)
+        machine_name = machine_obj.name if machine_obj else None
+        machine_type_name = (
+            machine_obj.machine_type.name if machine_obj and machine_obj.machine_type else None
+        )
+        plant_name = machine_obj.plant.name if machine_obj and machine_obj.plant else None
+
+        horizon_val = None
+        sensor_data = None
+        try:
+            pred_obj = getattr(self, "prediction", None)
+            if pred_obj:
+                if pred_obj.horizon_prediction:
+                    horizon_val = pred_obj.horizon_prediction.horizon_value
+                if pred_obj.telemetry_record and isinstance(pred_obj.telemetry_record.raw_data, dict):
+                    sensor_data = pred_obj.telemetry_record.raw_data
+        except Exception:
+            pass
+
+        from backend.utils.machine_guidance import format_human_alert
+        human = format_human_alert(
+            alert_state=self.alert_state,
+            machine_id=self.machine_id,
+            machine_name=machine_name,
+            machine_type_name=machine_type_name,
+            calibrated_risk=self.calibrated_risk,
+            safe_window_remaining=self.safe_window_remaining,
+            unit=self.unit,
+            horizon_value=horizon_val,
+            sensor_data=sensor_data,
+        )
+
         return {
             "id": self.id,
             "machine_id": self.machine_id,
+            "machine_name": machine_name,
+            "machine_type_name": machine_type_name,
+            "plant_name": plant_name,
+            "machine": {
+                "machine_id": self.machine_id,
+                "name": machine_name,
+                "machine_type_name": machine_type_name,
+                "plant_name": plant_name,
+            } if machine_obj else None,
+            "title": human["title"],
+            "plain_summary": human["plain_summary"],
+            "recommended_action": human["recommended_action"],
             "prediction_id": self.prediction_id,
             "alert_state": self.alert_state,
             "previous_state": self.previous_state,
             "severity": self.severity,
             "safe_window_remaining": round(self.safe_window_remaining, 4) if self.safe_window_remaining is not None else None,
-            "calibrated_risk": round(self.calibrated_risk, 4),
+            "calibrated_risk": round(self.calibrated_risk, 4) if self.calibrated_risk is not None else None,
             "unit": self.unit,
-            "delivery_channels": self.delivery_channels,
+            "delivery_channels": ["IN_APP"],
             "message": self.message,
             "status": self.status,
             "acknowledged_at": self.acknowledged_at.isoformat() if self.acknowledged_at else None,
@@ -168,10 +212,16 @@ class MaintenanceWorkOrder(db.Model):
     created_by = db.relationship("User", foreign_keys=[created_by_user_id])
 
     def to_dict(self):
+        machine_obj = getattr(self, "machine", None)
         return {
             "id": self.id,
             "work_order_id": self.work_order_id,
             "machine_id": self.machine_id,
+            "machine_name": machine_obj.name if machine_obj else None,
+            "machine_type_name": (
+                machine_obj.machine_type.name if machine_obj and machine_obj.machine_type else None
+            ),
+            "plant_name": machine_obj.plant.name if machine_obj and machine_obj.plant else None,
             "title": self.title,
             "description": self.description,
             "predicted_deadline": round(self.predicted_deadline, 4) if self.predicted_deadline is not None else None,

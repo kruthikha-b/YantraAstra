@@ -85,7 +85,7 @@ class AlertStateMachine:
     def evaluate_state(
         self,
         deadline_result: Optional[DeadlineResult],
-        calibrated_risk: float,
+        calibrated_risk: Optional[float],
         config: Optional[AssetMaintenanceConfig] = None,
     ) -> AlertState:
         """
@@ -97,11 +97,16 @@ class AlertStateMachine:
 
         if deadline_result is not None and config is not None:
             safe_window = deadline_result.safe_window_remaining
-            if safe_window <= config.red_threshold or calibrated_risk >= 0.85:
+
+            # Horizon-driven mode (CNC / PRONOSTIA).
+            # When a genuine RUL horizon exists, alert severity is determined
+            # by the remaining safe maintenance window. No failure probability
+            # is fabricated or required.
+            if safe_window <= config.red_threshold:
                 return AlertState.RED
-            elif safe_window <= config.orange_threshold or calibrated_risk >= config.risk_threshold_override:
+            elif safe_window <= config.orange_threshold:
                 return AlertState.ORANGE
-            elif safe_window <= config.yellow_threshold or calibrated_risk >= 0.50:
+            elif safe_window <= config.yellow_threshold:
                 return AlertState.YELLOW
             else:
                 return AlertState.GREEN
@@ -120,11 +125,12 @@ class AlertStateMachine:
     def generate_status_summary(
         state: AlertState,
         deadline_result: Optional[DeadlineResult],
-        calibrated_risk: float,
+        calibrated_risk: Optional[float],
     ) -> str:
         """
         Derives an operational status summary that always strictly agrees with the alert state.
         """
+        risk_str = f"{calibrated_risk:.2%}" if calibrated_risk is not None else "N/A"
         if deadline_result is not None and deadline_result.safe_window_remaining is not None:
             sw = deadline_result.safe_window_remaining
             unit = deadline_result.unit
@@ -142,13 +148,13 @@ class AlertStateMachine:
             if state == AlertState.OVERDUE:
                 return f"OVERDUE: Critical breakdown threshold breached. Immediate intervention required."
             elif state == AlertState.RED:
-                return f"RED: Critical failure risk detected ({calibrated_risk:.2%}). Immediate maintenance action is recommended. (Continuous RUL horizon unavailable on this asset)."
+                return f"RED: Critical failure risk detected ({risk_str}). Immediate maintenance action is recommended. (Continuous RUL horizon unavailable on this asset)."
             elif state == AlertState.ORANGE:
-                return f"ORANGE: Warning. Elevated failure risk ({calibrated_risk:.2%}). Maintenance preparation advised. (Continuous RUL horizon unavailable on this asset)."
+                return f"ORANGE: Warning. Elevated failure risk ({risk_str}). Maintenance preparation advised. (Continuous RUL horizon unavailable on this asset)."
             elif state == AlertState.YELLOW:
-                return f"YELLOW: Plan Maintenance. Elevated failure risk ({calibrated_risk:.2%}). (Continuous RUL horizon unavailable on this asset)."
+                return f"YELLOW: Plan Maintenance. Elevated failure risk ({risk_str}). (Continuous RUL horizon unavailable on this asset)."
             else:
-                return f"GREEN: Machine is currently within the nominal monitoring state (failure risk: {calibrated_risk:.2%})."
+                return f"GREEN: Machine is currently within the nominal monitoring state (failure risk: {risk_str})."
 
     def process_telemetry_event(
         self,
@@ -185,11 +191,12 @@ class AlertStateMachine:
         sw = deadline_result.safe_window_remaining if deadline_result else None
         unit = deadline_result.unit if deadline_result else None
 
+        risk_str = f"{calibrated_risk:.2%}" if calibrated_risk is not None else "N/A"
         if is_escalation:
             window_str = f"Safe start window: {sw:.2f} {unit}. " if sw is not None and unit else "(Continuous horizon unavailable). "
             msg = (
                 f"ALERT ESCALATED to {new_state.value} for {machine_id}. {window_str}"
-                f"Calibrated Risk: {calibrated_risk:.2%}. Dispatching to {channels}."
+                f"Calibrated Risk: {risk_str}. Dispatching to {channels}."
             )
         elif state_changed:
             window_str = f"Safe window: {sw:.2f} {unit}." if sw is not None and unit else "(Continuous horizon unavailable)."

@@ -42,7 +42,7 @@ class YantraAstraService:
         horizon_value: Optional[float] = None,
         horizon_unit: Optional[str] = None,
         horizon_type: str = "NOT_SUPPORTED",
-        failure_probability: float = 0.0,
+        failure_probability: Optional[float] = None,
         calibrated_probability: Optional[float] = None,
         model_version: str = "v1.0.0",
         machine_type: Optional[str] = None,
@@ -60,7 +60,11 @@ class YantraAstraService:
         6. Returns the canonical response dictionary.
         """
         ts = timestamp if timestamp is not None else time.time()
-        cal_prob = calibrated_probability if calibrated_probability is not None else failure_probability
+        cal_prob = (
+            calibrated_probability
+            if calibrated_probability is not None
+            else failure_probability
+        )
         effective_mid = machine_id or "UNASSIGNED"
 
         # Case A: Genuine failure horizon is available (PRONOSTIA hours or CNC cycles)
@@ -133,8 +137,8 @@ class YantraAstraService:
         )
 
         return {
-            "failure_probability": round(failure_probability, 4),
-            "calibrated_probability": round(cal_prob, 4),
+            "failure_probability": round(float(failure_probability), 4) if failure_probability is not None else None,
+            "calibrated_probability": round(float(cal_prob), 4) if cal_prob is not None else None,
             "horizon_value": round(horizon_value, 4) if horizon_value is not None else None,
             "horizon_unit": horizon_unit.lower() if horizon_unit else None,
             "horizon_type": horizon_type,
@@ -176,7 +180,9 @@ class YantraAstraService:
             else:
                 raw_prob = float(failure_classifier.predict(features)[0])
         else:
-            raw_prob = 1.0 if pred_rul <= 0.5 else max(0.01, 1.0 / (1.0 + pred_rul))
+            # RUL-only models do not provide a calibrated failure probability.
+            # Do not fabricate one from the predicted RUL.
+            raw_prob = None
 
         if calibrator is not None:
             cal_prob = float(calibrator.predict_proba([[raw_prob]])[0][1])

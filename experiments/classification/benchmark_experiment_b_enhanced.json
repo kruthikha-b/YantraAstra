@@ -14,8 +14,10 @@
       "fn": 32,
       "tp": 19
     },
-    "train_time_sec": 0.0014,
-    "inference_time_ms_per_sample": 0.0096
+    "train_time_sec": 0.0015,
+    "inference_time_ms_per_sample": 0.0092,
+    "val_pr_auc": 0.4307,
+    "val_f1_score": 0.3947
   },
   "SVM": {
     "accuracy": 0.976,
@@ -32,8 +34,10 @@
       "fn": 31,
       "tp": 20
     },
-    "train_time_sec": 0.7923,
-    "inference_time_ms_per_sample": 0.0298
+    "train_time_sec": 0.8024,
+    "inference_time_ms_per_sample": 0.03,
+    "val_pr_auc": 0.6183,
+    "val_f1_score": 0.5542
   },
   "Decision_Tree": {
     "accuracy": 0.952,
@@ -50,8 +54,10 @@
       "fn": 10,
       "tp": 41
     },
-    "train_time_sec": 0.0192,
-    "inference_time_ms_per_sample": 0.0001
+    "train_time_sec": 0.0197,
+    "inference_time_ms_per_sample": 0.0001,
+    "val_pr_auc": 0.7324,
+    "val_f1_score": 0.529
   },
   "Random_Forest": {
     "accuracy": 0.9913,
@@ -68,8 +74,10 @@
       "fn": 10,
       "tp": 41
     },
-    "train_time_sec": 0.1996,
-    "inference_time_ms_per_sample": 0.0177
+    "train_time_sec": 0.1985,
+    "inference_time_ms_per_sample": 0.0092,
+    "val_pr_auc": 0.8522,
+    "val_f1_score": 0.7826
   },
   "XGBoost": {
     "accuracy": 0.9893,
@@ -86,8 +94,10 @@
       "fn": 7,
       "tp": 44
     },
-    "train_time_sec": 0.2056,
-    "inference_time_ms_per_sample": 0.0006
+    "train_time_sec": 0.2039,
+    "inference_time_ms_per_sample": 0.0005,
+    "val_pr_auc": 0.8438,
+    "val_f1_score": 0.785
   },
   "LightGBM": {
     "accuracy": 0.9827,
@@ -104,7 +114,9 @@
       "fn": 8,
       "tp": 43
     },
-    "train_time_sec": 0.5162,
-    "inference_time_ms_per_sample": 0.0015
+    "train_time_sec": 0.4957,
+    "inference_time_ms_per_sample": 0.0014,
+    "val_pr_auc": 0.8817,
+    "val_f1_score": 0.8113
   }
 }

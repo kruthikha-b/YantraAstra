@@ -1,8 +1,3 @@
-"""
-YANTRAASTRA Feature Engineering: AI4I 2020 Tabular Dataset
-Generates physically grounded domain features capturing known mechanical failure equations.
-Strictly forbids generating fabricated timestamps or artificial RUL.
-"""
 
 from typing import Tuple, List
 import numpy as np
@@ -10,7 +5,7 @@ import pandas as pd
 
 
 class AI4IFeatureEngineer:
-    """Feature engineering pipeline for the AI4I 2020 Predictive Maintenance Dataset."""
+
 
     RAW_SENSOR_COLS = [
         "Air temperature [K]",

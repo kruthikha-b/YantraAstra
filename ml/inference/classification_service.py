@@ -64,6 +64,10 @@ class ProductionClassifierService:
         Validates telemetry record schema and physical reasonableness.
         Rejects missing fields and out-of-range sensor measurements without fabricating values.
         """
+        from ml.preprocessing.column_normalizer import ColumnNormalizer
+        norm_data = ColumnNormalizer.normalize_dict(data)
+        data.update(norm_data)
+
         for field_name, rule in self.REQUIRED_RAW_FIELDS.items():
             if field_name not in data or data[field_name] is None:
                 raise ValueError(f"Missing required sensor input: '{field_name}'. Silent imputation is forbidden.")

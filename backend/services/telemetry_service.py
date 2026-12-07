@@ -32,6 +32,9 @@ class TelemetryService:
         if not isinstance(payload, dict):
             raise BadRequestError("Telemetry payload must be a JSON object.")
 
+        from backend.utils.telemetry_normalizer import TelemetryNormalizer
+        payload = TelemetryNormalizer.normalize_payload(payload)
+
         # Resolve persistent physical machine_id
         resolved_mid = machine_id or payload.get("machine_id")
         if not resolved_mid or not str(resolved_mid).strip():
@@ -79,7 +82,7 @@ class TelemetryService:
         machine_id: str,
         telemetry_data: Dict[str, Any],
     ) -> TelemetryRecord:
-        """Ingests a single telemetry payload for a verified physical machine."""
+        """Ingests a single telemetry payload for a verified physical machine and auto-evaluates risk."""
         resolved_mid, src_id, src_type, ts, raw_sensors = TelemetryService.validate_and_extract_identifiers(
             payload=telemetry_data,
             machine_id=machine_id,
@@ -114,13 +117,37 @@ class TelemetryService:
         )
         db.session.add(record)
         db.session.commit()
+
+        # Automated prediction execution on new telemetry
+        try:
+            from backend.services.ml_prediction_service import MLPredictionService
+            inference_payload = dict(raw_sensors)
+            inference_payload["timestamp"] = ts
+            if src_id:
+                inference_payload["source_record_id"] = src_id
+            if src_type:
+                inference_payload["source_id_type"] = src_type
+            MLPredictionService.predict_for_machine(
+                machine_id=resolved_mid,
+                telemetry_payload=inference_payload,
+                explain=True,
+            )
+        except Exception:
+            pass
+
         return record
 
     @staticmethod
-    def ingest_bulk_csv(csv_content: str, default_machine_id: Optional[str] = None) -> Dict[str, Any]:
+    def ingest_bulk_csv(
+        csv_content: str,
+        default_machine_id: Optional[str] = None,
+        auto_create_plant_id: Optional[int] = None,
+        company_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """
         Parses and ingests telemetry rows from CSV string or stream.
         Preserves machine schema variability without fabricating missing columns.
+        Automatically executes the unified prediction pipeline for all updated machines.
         """
         if not csv_content or not csv_content.strip():
             raise BadRequestError("CSV content is empty.")
@@ -132,6 +159,9 @@ class TelemetryService:
         records_to_create = []
         errors = []
         row_idx = 0
+
+        # Keep track of the most recent telemetry point per machine to execute automated inference
+        latest_telemetry_by_machine: Dict[str, Dict[str, Any]] = {}
 
         for row in reader:
             row_idx += 1
@@ -158,9 +188,29 @@ class TelemetryService:
                 )
 
                 machine = Machine.query.filter_by(machine_id=mid).first()
-                if not machine:
-                    errors.append({"row": row_idx, "error": f"Machine '{mid}' not found."})
+                if machine and company_id is not None and machine.plant and machine.plant.company_id != company_id:
+                    errors.append({"row": row_idx, "error": f"Machine '{mid}' belongs to another organization."})
                     continue
+                if not machine:
+                    if auto_create_plant_id:
+                        m_type = MachineType.query.first()
+                        if not m_type:
+                            m_type = MachineType(name="AI4I_MILLING_STATION", default_unit="hours")
+                            db.session.add(m_type)
+                            db.session.flush()
+                        machine = Machine(
+                            machine_id=mid,
+                            name=f"Equipment {mid}",
+                            machine_type_id=m_type.id,
+                            plant_id=auto_create_plant_id,
+                            operational_status=Machine.STATUS_ACTIVE,
+                            risk_state=Machine.RISK_GREEN,
+                        )
+                        db.session.add(machine)
+                        db.session.flush()
+                    else:
+                        errors.append({"row": row_idx, "error": f"Machine '{mid}' not found."})
+                        continue
 
                 records_to_create.append(
                     TelemetryRecord(
@@ -171,6 +221,20 @@ class TelemetryService:
                         raw_data=raw_sensors,
                     )
                 )
+
+                # Track latest row per machine for automated inference
+                if mid not in latest_telemetry_by_machine or ts > latest_telemetry_by_machine[mid]["timestamp"]:
+                    row_inf = dict(raw_sensors)
+                    row_inf["timestamp"] = ts
+                    if src_id:
+                        row_inf["source_record_id"] = src_id
+                    if src_type:
+                        row_inf["source_id_type"] = src_type
+                    latest_telemetry_by_machine[mid] = {
+                        "timestamp": ts,
+                        "payload": row_inf,
+                    }
+
             except Exception as e:
                 errors.append({"row": row_idx, "error": str(e)})
 
@@ -178,10 +242,30 @@ class TelemetryService:
             db.session.bulk_save_objects(records_to_create)
             db.session.commit()
 
+        # Automated post-upload inference execution
+        evaluated_machines = []
+        if latest_telemetry_by_machine:
+            from backend.services.ml_prediction_service import MLPredictionService
+            for mid, info in latest_telemetry_by_machine.items():
+                try:
+                    pred_res = MLPredictionService.predict_for_machine(
+                        machine_id=mid,
+                        telemetry_payload=info["payload"],
+                        explain=True,
+                    )
+                    evaluated_machines.append({
+                        "machine_id": mid,
+                        "risk_state": pred_res.get("alert_state"),
+                        "failure_probability": pred_res.get("failure_probability_calibrated"),
+                    })
+                except Exception as e:
+                    errors.append({"machine_id": mid, "inference_warning": str(e)})
+
         return {
             "ingested_count": len(records_to_create),
             "errors_count": len(errors),
             "errors": errors[:50],  # capped for clean reporting
+            "evaluated_machines": evaluated_machines,
         }
 
     @staticmethod

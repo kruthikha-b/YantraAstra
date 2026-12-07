@@ -1,4 +1,9 @@
 {
+  "selected_base_models": [
+    "LightGBM",
+    "Random_Forest",
+    "XGBoost"
+  ],
   "Soft_Voting": {
     "accuracy": 0.99,
     "precision": 0.86,
@@ -13,7 +18,9 @@
       "fp": 7,
       "fn": 8,
       "tp": 43
-    }
+    },
+    "val_pr_auc": 0.9021,
+    "val_f1_score": 0.8155
   },
   "Weighted_Fusion": {
     "accuracy": 0.9907,
@@ -31,10 +38,12 @@
       "tp": 43
     },
     "optimal_weights": [
-      0.1,
       0.3,
-      0.6
-    ]
+      0.6,
+      0.1
+    ],
+    "val_pr_auc": 0.9007,
+    "val_f1_score": 0.8333
   },
   "OOF_Stacking": {
     "accuracy": 0.99,
@@ -50,6 +59,8 @@
       "fp": 6,
       "fn": 9,
       "tp": 42
-    }
+    },
+    "val_pr_auc": 0.9027,
+    "val_f1_score": 0.8333
   }
 }

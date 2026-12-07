@@ -6,6 +6,13 @@ Defaults safely to SQLite for local development and testing, and PostgreSQL for 
 
 import os
 from datetime import timedelta
+from typing import Optional
+
+
+def _normalize_db_url(url: Optional[str]) -> Optional[str]:
+    if url and url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql://", 1)
+    return url
 
 
 class BaseConfig:
@@ -43,15 +50,15 @@ class TestingConfig(BaseConfig):
 
 
 class ProductionConfig(BaseConfig):
-    """Production configuration requiring PostgreSQL and strict secret keys."""
+    """Production configuration supporting PostgreSQL (DATABASE_URL) or local SQLite fallback."""
     DEBUG = False
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
-    
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
+        f"sqlite:///{os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'yantraastra_prod.db'))}"
+    )
+
     @classmethod
     def init_app(cls, app):
-        if not cls.SQLALCHEMY_DATABASE_URI:
-            raise ValueError("DATABASE_URL environment variable must be set in production mode.")
         if cls.SECRET_KEY == "yantraastra-default-insecure-dev-key-change-in-prod":
             raise ValueError("SECRET_KEY must be overridden with a secure secret in production.")
 

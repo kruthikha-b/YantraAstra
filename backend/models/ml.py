@@ -54,9 +54,9 @@ class Prediction(db.Model):
     model_version = db.Column(db.String(100), nullable=False, index=True)
     source_record_id = db.Column(db.String(100), nullable=True)
     source_id_type = db.Column(db.String(50), nullable=True)
-    failure_probability_raw = db.Column(db.Float, nullable=False)
-    failure_probability_calibrated = db.Column(db.Float, nullable=False)
-    is_failure_predicted = db.Column(db.Boolean, nullable=False)
+    failure_probability_raw = db.Column(db.Float, nullable=True)
+    failure_probability_calibrated = db.Column(db.Float, nullable=True)
+    is_failure_predicted = db.Column(db.Boolean, nullable=True)
     alert_state = db.Column(db.String(50), nullable=False, index=True)
     status_summary = db.Column(db.String(255), nullable=False)
     timestamp = db.Column(db.Float, nullable=False, index=True)
@@ -76,8 +76,8 @@ class Prediction(db.Model):
             "model_version": self.model_version,
             "source_record_id": self.source_record_id,
             "source_id_type": self.source_id_type,
-            "failure_probability_raw": round(self.failure_probability_raw, 4),
-            "failure_probability_calibrated": round(self.failure_probability_calibrated, 4),
+            "failure_probability_raw": round(self.failure_probability_raw, 4) if self.failure_probability_raw is not None else None,
+            "failure_probability_calibrated": round(self.failure_probability_calibrated, 4) if self.failure_probability_calibrated is not None else None,
             "is_failure_predicted": self.is_failure_predicted,
             "alert_state": self.alert_state,
             "status_summary": self.status_summary,

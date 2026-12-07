@@ -3,14 +3,14 @@ YANTRAASTRA Machine Routes Blueprint
 Supports machine asset lifecycle, configuration overrides, and deadline revision history.
 """
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from backend.services.machine_service import MachineService
 from backend.services.maintenance_config_service import MaintenanceConfigService
 from backend.middleware.auth import require_auth, require_roles
-from backend.models.auth import Role
+from backend.models.auth import Role, Plant
 from backend.models.maintenance import MaintenanceConfiguration, DeadlineRevision
-from backend.errors.handlers import BadRequestError
+from backend.errors.handlers import BadRequestError, NotFoundError
 from backend.utils.pagination import paginate_query
 
 machines_bp = Blueprint("machines", __name__)
@@ -18,7 +18,7 @@ machines_bp = Blueprint("machines", __name__)
 
 @machines_bp.route("/machines", methods=["POST"])
 @require_auth
-@require_roles(Role.ADMIN, Role.PLANT_MANAGER)
+@require_roles(Role.ADMIN, Role.PLANT_MANAGER, Role.MAINTENANCE_ENGINEER)
 def create_machine():
     data = request.get_json(silent=True)
     if not data:
@@ -26,6 +26,12 @@ def create_machine():
     for req_field in ("machine_id", "name", "machine_type_id", "plant_id"):
         if req_field not in data:
             raise BadRequestError(f"Field '{req_field}' is required.")
+
+    plant_id = int(data["plant_id"])
+    if hasattr(g, "current_user") and g.current_user and g.current_user.company_id:
+        plant = Plant.query.filter_by(id=plant_id, company_id=g.current_user.company_id).first()
+        if not plant:
+            raise BadRequestError(f"Plant ID {plant_id} does not belong to your organization.")
 
     inst_date = None
     if data.get("installation_date"):
@@ -38,7 +44,7 @@ def create_machine():
         machine_id=data["machine_id"],
         name=data["name"],
         machine_type_id=int(data["machine_type_id"]),
-        plant_id=int(data["plant_id"]),
+        plant_id=plant_id,
         manufacturer=data.get("manufacturer"),
         model=data.get("model"),
         installation_date=inst_date,
@@ -54,12 +60,14 @@ def list_machines():
     machine_type_id = request.args.get("machine_type_id", type=int)
     status = request.args.get("status")
     risk_state = request.args.get("risk_state")
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
 
     query = MachineService.get_machines_query(
         plant_id=plant_id,
         machine_type_id=machine_type_id,
         operational_status=status,
         risk_state=risk_state,
+        company_id=company_id,
     )
     res = paginate_query(query)
     return jsonify(res), 200
@@ -68,7 +76,8 @@ def list_machines():
 @machines_bp.route("/machines/<string:machine_id>", methods=["GET"])
 @require_auth
 def get_machine(machine_id: str):
-    machine = MachineService.get_machine_by_id(machine_id)
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
+    machine = MachineService.get_machine_by_id(machine_id, company_id=company_id)
     return jsonify({"machine": machine.to_dict()}), 200
 
 
@@ -76,6 +85,8 @@ def get_machine(machine_id: str):
 @require_auth
 @require_roles(Role.ADMIN, Role.PLANT_MANAGER)
 def update_machine(machine_id: str):
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
+    MachineService.get_machine_by_id(machine_id, company_id=company_id)
     data = request.get_json(silent=True) or {}
     machine = MachineService.update_machine(machine_id, data)
     return jsonify({"machine": machine.to_dict()}), 200
@@ -85,6 +96,8 @@ def update_machine(machine_id: str):
 @require_auth
 @require_roles(Role.ADMIN)
 def delete_machine(machine_id: str):
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
+    MachineService.get_machine_by_id(machine_id, company_id=company_id)
     MachineService.delete_machine(machine_id)
     return jsonify({"message": f"Machine '{machine_id}' deleted successfully."}), 200
 
@@ -92,7 +105,8 @@ def delete_machine(machine_id: str):
 @machines_bp.route("/machines/<string:machine_id>/maintenance-config", methods=["GET", "PUT"])
 @require_auth
 def machine_maintenance_config(machine_id: str):
-    machine = MachineService.get_machine_by_id(machine_id)
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
+    machine = MachineService.get_machine_by_id(machine_id, company_id=company_id)
     if request.method == "GET":
         unit = request.args.get("unit", "hours")
         cfg = MaintenanceConfiguration.query.filter_by(
@@ -140,7 +154,8 @@ def get_machine_deadlines(machine_id: str):
     """
     G12: Exposes historical revisions of Latest Safe Start.
     """
-    machine = MachineService.get_machine_by_id(machine_id)
+    company_id = g.current_user.company_id if hasattr(g, "current_user") and g.current_user else None
+    machine = MachineService.get_machine_by_id(machine_id, company_id=company_id)
     query = DeadlineRevision.query.filter_by(machine_id=machine.machine_id).order_by(DeadlineRevision.timestamp.desc())
     res = paginate_query(query)
     return jsonify(res), 200

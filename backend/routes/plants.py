@@ -2,13 +2,13 @@
 YANTRAASTRA Plant Routes Blueprint
 """
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
 from backend.services.auth_service import AuthService
 from backend.services.maintenance_config_service import MaintenanceConfigService
 from backend.middleware.auth import require_auth, require_roles
 from backend.models.auth import Role, Plant
 from backend.models.maintenance import MaintenanceConfiguration
-from backend.errors.handlers import BadRequestError
+from backend.errors.handlers import BadRequestError, ForbiddenError
 from backend.utils.pagination import paginate_query
 
 plants_bp = Blueprint("plants", __name__)
@@ -16,13 +16,16 @@ plants_bp = Blueprint("plants", __name__)
 
 @plants_bp.route("/plants", methods=["POST"])
 @require_auth
-@require_roles(Role.ADMIN)
+@require_roles(Role.ADMIN, Role.PLANT_MANAGER)
 def create_plant():
     data = request.get_json(silent=True)
-    if not data or "name" not in data or "company_id" not in data:
-        raise BadRequestError("'company_id' and 'name' are required.")
+    if not data or "name" not in data:
+        raise BadRequestError("Plant 'name' is required.")
+    company_id = int(data.get("company_id") or g.current_user.company_id)
+    if company_id != g.current_user.company_id:
+        raise ForbiddenError("Cannot create a plant for another organization.")
     plant = AuthService.create_plant(
-        company_id=data["company_id"],
+        company_id=company_id,
         name=data["name"],
         location=data.get("location"),
     )
@@ -32,7 +35,10 @@ def create_plant():
 @plants_bp.route("/plants", methods=["GET"])
 @require_auth
 def list_plants():
-    res = paginate_query(Plant.query.order_by(Plant.name.asc()))
+    query = Plant.query
+    if hasattr(g, "current_user") and g.current_user and g.current_user.company_id:
+        query = query.filter_by(company_id=g.current_user.company_id)
+    res = paginate_query(query.order_by(Plant.name.asc()))
     return jsonify(res), 200
 
 
@@ -40,6 +46,8 @@ def list_plants():
 @require_auth
 def get_plant(plant_id: int):
     plant = AuthService.get_plant(plant_id)
+    if plant.company_id != g.current_user.company_id:
+        raise ForbiddenError("Access denied to external plant facility.")
     return jsonify({"plant": plant.to_dict()}), 200
 
 
@@ -47,6 +55,9 @@ def get_plant(plant_id: int):
 @require_auth
 @require_roles(Role.ADMIN, Role.PLANT_MANAGER)
 def update_plant(plant_id: int):
+    plant = AuthService.get_plant(plant_id)
+    if plant.company_id != g.current_user.company_id:
+        raise ForbiddenError("Access denied to external plant facility.")
     data = request.get_json(silent=True) or {}
     plant = AuthService.update_plant(
         plant_id=plant_id,
@@ -59,7 +70,9 @@ def update_plant(plant_id: int):
 @plants_bp.route("/plants/<int:plant_id>/maintenance-config", methods=["GET", "PUT"])
 @require_auth
 def plant_maintenance_config(plant_id: int):
-    AuthService.get_plant(plant_id)
+    plant = AuthService.get_plant(plant_id)
+    if plant.company_id != g.current_user.company_id:
+        raise ForbiddenError("Access denied to external plant facility.")
     if request.method == "GET":
         unit = request.args.get("unit", "hours")
         cfg = MaintenanceConfiguration.query.filter_by(

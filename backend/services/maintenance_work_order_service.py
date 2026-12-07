@@ -70,12 +70,16 @@ class MaintenanceWorkOrderService:
     def get_work_orders_query(
         machine_id: Optional[str] = None,
         status: Optional[str] = None,
+        company_id: Optional[int] = None,
     ):
+        from backend.models.auth import Plant
         query = MaintenanceWorkOrder.query
+        if company_id is not None:
+            query = query.join(Machine, MaintenanceWorkOrder.machine_id == Machine.machine_id).join(Plant, Machine.plant_id == Plant.id).filter(Plant.company_id == company_id)
         if machine_id:
-            query = query.filter_by(machine_id=machine_id)
+            query = query.filter(MaintenanceWorkOrder.machine_id == machine_id)
         if status:
-            query = query.filter_by(status=status)
+            query = query.filter(MaintenanceWorkOrder.status == status)
         return query.order_by(MaintenanceWorkOrder.created_at.desc())
 
     @staticmethod

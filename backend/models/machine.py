@@ -28,10 +28,12 @@ class MachineType(db.Model):
     machines = db.relationship("Machine", backref="machine_type", cascade="all, delete-orphan", lazy="dynamic")
 
     def to_dict(self):
+        from backend.utils.machine_guidance import get_machine_guidance
+        guidance = get_machine_guidance(machine_type_name=self.name)
         return {
             "id": self.id,
             "name": self.name,
-            "description": self.description,
+            "description": self.description or guidance.get("description"),
             "schema_config": self.schema_config,
             "default_maintenance_duration": self.default_maintenance_duration,
             "default_safety_buffer": self.default_safety_buffer,
@@ -40,6 +42,7 @@ class MachineType(db.Model):
             "default_red_threshold": self.default_red_threshold,
             "default_unit": self.default_unit,
             "machines_count": self.machines.count(),
+            "guidance": guidance,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
@@ -81,12 +84,50 @@ class Machine(db.Model):
     deadline_revisions = db.relationship("DeadlineRevision", backref="machine", cascade="all, delete-orphan", lazy="dynamic")
 
     def to_dict(self):
+        latest_pred = None
+        latest_sensors = None
+        rul_val = None
+        rul_unit = None
+        lss_val = None
+        lss_unit = None
+        fail_prob = None
+
+        try:
+            from backend.models.ml import Prediction
+            from backend.models.telemetry import TelemetryRecord
+            latest_pred = self.predictions.order_by(Prediction.timestamp.desc()).first()
+            latest_telem = self.telemetry_records.order_by(TelemetryRecord.timestamp.desc()).first()
+            if latest_telem and isinstance(latest_telem.raw_data, dict):
+                latest_sensors = latest_telem.raw_data
+            if latest_pred:
+                fail_prob = latest_pred.failure_probability_calibrated
+                if latest_pred.horizon_prediction:
+                    rul_val = latest_pred.horizon_prediction.horizon_value
+                    rul_unit = latest_pred.horizon_prediction.horizon_unit
+                    lss_val = latest_pred.horizon_prediction.latest_safe_start
+                    lss_unit = latest_pred.horizon_prediction.latest_safe_start_unit
+        except Exception:
+            pass
+
+        from backend.utils.machine_guidance import get_machine_guidance
+        mtype_name = self.machine_type.name if self.machine_type else None
+        guidance = get_machine_guidance(
+            machine_type_name=mtype_name,
+            machine_id=self.machine_id,
+            risk_state=self.risk_state,
+            sensor_data=latest_sensors,
+            horizon_value=rul_val,
+            horizon_unit=rul_unit,
+            latest_safe_start=lss_val,
+        )
+
         return {
             "id": self.id,
             "machine_id": self.machine_id,
             "name": self.name,
             "machine_type_id": self.machine_type_id,
-            "machine_type_name": self.machine_type.name if self.machine_type else None,
+            "machine_type_name": mtype_name,
+            "machine_type": self.machine_type.to_dict() if self.machine_type else None,
             "plant_id": self.plant_id,
             "plant_name": self.plant.name if self.plant else None,
             "manufacturer": self.manufacturer,
@@ -94,6 +135,14 @@ class Machine(db.Model):
             "installation_date": self.installation_date.isoformat() if self.installation_date else None,
             "operational_status": self.operational_status,
             "risk_state": self.risk_state,
+            "current_risk_state": self.risk_state,
+            "latest_prediction": latest_pred.to_dict(include_children=True) if latest_pred else None,
+            "failure_probability": fail_prob,
+            "rul_value": rul_val,
+            "rul_unit": rul_unit,
+            "latest_safe_start": lss_val,
+            "latest_safe_start_unit": lss_unit,
+            "guidance": guidance,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

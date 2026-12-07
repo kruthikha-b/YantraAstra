@@ -99,13 +99,16 @@ class MachineService:
         )
         db.session.add(machine)
         db.session.commit()
+
         return machine
 
     @staticmethod
-    def get_machine_by_id(machine_id: str) -> Machine:
-        """Looks up a machine by its persistent physical identifier string."""
+    def get_machine_by_id(machine_id: str, company_id: Optional[int] = None) -> Machine:
+        """Looks up a machine by its persistent physical identifier string, scoped to company if specified."""
         machine = Machine.query.filter_by(machine_id=machine_id).first()
         if not machine:
+            raise NotFoundError(f"Machine '{machine_id}' not found.")
+        if company_id is not None and machine.plant and machine.plant.company_id != company_id:
             raise NotFoundError(f"Machine '{machine_id}' not found.")
         return machine
 
@@ -115,17 +118,20 @@ class MachineService:
         machine_type_id: Optional[int] = None,
         operational_status: Optional[str] = None,
         risk_state: Optional[str] = None,
+        company_id: Optional[int] = None,
     ):
-        """Constructs a query for machines with filtering."""
+        """Constructs a query for machines with tenant filtering."""
         query = Machine.query
+        if company_id is not None:
+            query = query.join(Plant, Machine.plant_id == Plant.id).filter(Plant.company_id == company_id)
         if plant_id is not None:
-            query = query.filter_by(plant_id=plant_id)
+            query = query.filter(Machine.plant_id == plant_id)
         if machine_type_id is not None:
-            query = query.filter_by(machine_type_id=machine_type_id)
+            query = query.filter(Machine.machine_type_id == machine_type_id)
         if operational_status:
-            query = query.filter_by(operational_status=operational_status)
+            query = query.filter(Machine.operational_status == operational_status)
         if risk_state:
-            query = query.filter_by(risk_state=risk_state)
+            query = query.filter(Machine.risk_state == risk_state)
         return query.order_by(Machine.created_at.desc())
 
     @staticmethod

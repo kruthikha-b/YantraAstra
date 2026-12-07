@@ -1,5 +1,16 @@
 {
   "best_model_evaluated": "LightGBM",
+  "selected_method_via_val": "sigmoid",
+  "validation_calibration_decision": {
+    "sigmoid": {
+      "val_brier_score": 0.01,
+      "val_ece": 0.003
+    },
+    "isotonic": {
+      "val_brier_score": 0.0109,
+      "val_ece": 0.0064
+    }
+  },
   "platt_sigmoid": {
     "model_name": "LightGBM_Platt_Sigmoid",
     "raw_brier_score": 0.013,
@@ -7,7 +18,11 @@
     "brier_improvement": 0.004,
     "raw_ece": 0.0155,
     "calibrated_ece": 0.0052,
-    "ece_improvement": 0.0104
+    "ece_improvement": 0.0104,
+    "validation_decision_metrics": {
+      "val_brier_score": 0.01,
+      "val_ece": 0.003
+    }
   },
   "isotonic": {
     "model_name": "LightGBM_Isotonic",
@@ -16,6 +31,10 @@
     "brier_improvement": 0.0047,
     "raw_ece": 0.0155,
     "calibrated_ece": 0.0081,
-    "ece_improvement": 0.0075
+    "ece_improvement": 0.0075,
+    "validation_decision_metrics": {
+      "val_brier_score": 0.0109,
+      "val_ece": 0.0064
+    }
   }
 }
